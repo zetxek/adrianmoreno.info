@@ -1,5 +1,8 @@
 /* ---------- Variables ---------- */
-$teal:        #3a7b7c;
+$teal: #3a7b7c; /* brand surface: header/footer bands, timeline dots, QR, bullets */
+/* teal for TEXT on the light page/sidebar: #3a7b7c is only 4.13:1 on $sidebar-bg,
+   short of the 4.5:1 WCAG 1.4.3 AA minimum; this shade is 4.80:1 there, 5.66:1 on white */
+$teal-ink: #357071;
 $teal-light:  #d3e3e3;
 $sidebar-bg:  #ececec;
 $text:        #2b2b2b;
@@ -48,7 +51,7 @@ a { color: inherit; text-decoration: none; }
 }
 .cv__header-inner { flex: 1; min-width: 0; }
 .cv__name  { margin: 0; font-size: 24pt; font-weight: 200; letter-spacing: -0.2px; }
-.cv__title { margin: 1.5mm 0 0; font-size: 11pt; font-weight: 300; opacity: 0.92; letter-spacing: 0.2px; }
+.cv__title { margin: 1.5mm 0 0; font-size: 11pt; font-weight: 300; letter-spacing: 0.2px; }
 
 .cv__qr {
   display: block;
@@ -93,12 +96,12 @@ a { color: inherit; text-decoration: none; }
   color: $text;
   p { margin: 0 0 2.5mm; }
   strong { font-weight: 600; color: $text; }
-  em { font-style: italic; color: $teal; }
+  em { font-style: italic; color: $teal-ink; }
 }
 
 .cv-cover__greeting {
   margin: 0 0 4mm;
-  color: $teal;
+  color: $teal-ink;
   font-size: 18pt;
   font-weight: 300;
   letter-spacing: 0.1px;
@@ -163,7 +166,7 @@ a { color: inherit; text-decoration: none; }
 
 /* ---------- Section titles ---------- */
 .cv__section-title {
-  color: $teal;
+  color: $teal-ink;
   font-size: 13pt;
   font-weight: 300;
   margin: 0 0 2mm;
@@ -201,7 +204,7 @@ a { color: inherit; text-decoration: none; }
 .cv-xp__year {
   font-size: 7.4pt;
   font-weight: 600;
-  color: $teal;
+  color: $teal-ink;
   padding-top: 0.4mm;
   text-align: right;
   padding-right: 1mm;
@@ -225,7 +228,7 @@ a { color: inherit; text-decoration: none; }
   font-weight: 500;
   line-height: 1.2;
 }
-.cv-xp__heading .cv-xp__company { color: $teal; }
+.cv-xp__heading .cv-xp__company { color: $teal-ink; }
 .cv-xp__meta {
   margin: 0 0 0.6mm;
   font-size: 6.8pt;
@@ -253,7 +256,7 @@ a { color: inherit; text-decoration: none; }
   line-height: 1.25;
 }
 .cv-xp__item--compact .cv-xp__job     { font-weight: 600; }
-.cv-xp__item--compact .cv-xp__company { color: $teal; font-weight: 600; }
+.cv-xp__item--compact .cv-xp__company { color: $teal-ink; font-weight: 600; }
 .cv-xp__item--compact .cv-xp__sep     { color: $muted; margin: 0 0.6mm; }
 .cv-xp__item--compact .cv-xp__location{ color: $muted; }
 .cv-xp__item--compact .cv-xp__context-inline { color: $muted; font-style: italic; }
@@ -268,7 +271,7 @@ a { color: inherit; text-decoration: none; }
 }
 .cv-info__list dt {
   font-weight: 600;
-  color: $teal;
+  color: $teal-ink;
 }
 .cv-info__list dd { margin: 0; }
 .cv-info__langs,
@@ -286,7 +289,7 @@ a { color: inherit; text-decoration: none; }
 .cv-info__links a {
   display: inline-flex;
   align-items: center;
-  color: $teal;
+  color: $teal-ink;
 }
 .cv-info__icon {
   width: 3.6mm;
@@ -300,7 +303,7 @@ a { color: inherit; text-decoration: none; }
   margin: 0 0 0.3mm;
   font-size: 7.2pt;
   font-weight: 600;
-  color: $teal;
+  color: $teal-ink;
 }
 .cv-skills__items {
   margin: 0;
@@ -311,7 +314,7 @@ a { color: inherit; text-decoration: none; }
 /* ---------- Sidebar: Education ---------- */
 .cv-edu__item + .cv-edu__item { margin-top: 2mm; }
 .cv-edu__degree { margin: 0; font-size: 8pt; font-weight: 600; }
-.cv-edu__school { margin: 0; font-size: 7.2pt; color: $teal; }
+.cv-edu__school { margin: 0; font-size: 7.2pt; color: $teal-ink; }
 .cv-edu__summary { margin: 0.4mm 0 0; font-size: 7.2pt; line-height: 1.25; }
 
 /* ---------- Sidebar: Courses ---------- */
@@ -336,7 +339,7 @@ a { color: inherit; text-decoration: none; }
   align-items: center;
   gap: 4mm;
 }
-.cv__updated { opacity: 0.85; font-weight: 300; }
+.cv__updated { font-weight: 300; }
 
 /* ---------- Print rules ---------- */
 @page {
