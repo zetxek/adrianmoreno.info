@@ -41,7 +41,7 @@
     "@fullhuman/postcss-purgecss": "^9.1.0",
     "@playwright/test": "^1.65.1",
     "@zetxek/adritian-theme-helper": "^1.0.5",
-    "autoprefixer": "^10.6.2",
+    "autoprefixer": "^10.7.0",
     "bootstrap": "^5.3.9",
     "bootstrap-print-css": "^1.0.0",
     "critical": "^9.0.0",
