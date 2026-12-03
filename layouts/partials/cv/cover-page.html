@@ -1,5 +1,5 @@
 {{ $cl := hugo.Data.cv.cover_letter }}
-<main class="cv cv--cover">
+<div class="cv cv--cover">
   {{/* HEADER (same as CV page) */}}
   <header class="cv__header">
     <div class="cv__header-inner">
@@ -23,7 +23,7 @@
       {{ with $cl.signed_name }}<p class="cv-cover__signature">{{ . }}</p>{{ end }}
     </section>
 
-    <aside class="cv-cover__sidebar">
+    <aside class="cv-cover__sidebar" aria-label="Key highlights">
       <h2 class="cv__section-title">Key highlights</h2>
       <ul class="cv-cover__highlights">
         {{ range $cl.highlights }}<li>{{ . }}</li>{{ end }}
@@ -35,4 +35,4 @@
     <span>{{ hugo.Data.cv.footer.url }}</span>
     <span class="cv__updated">Last updated: {{ now.Format "2006-01-02" }}</span>
   </footer>
-</main>
+</div>
