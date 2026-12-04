@@ -289,6 +289,16 @@ a { color: inherit; text-decoration: none; }
 .cv-info__links a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  /* WCAG 2.5.8 (Target Size Minimum, AA): an icon-only link is a pointer
+     target with no inline-text exception, so it needs a 24 x 24 px hit box
+     even though the glyph is 3.6mm. The negative block margin gives that
+     box back to the layout, so the sidebar row keeps its original height. */
+  min-width: 24px;
+  min-height: 24px;
+  margin-block: calc((3.6mm - 24px) / 2);
+  position: relative;
+  z-index: 1;
   color: $teal-ink;
 }
 .cv-info__icon {
