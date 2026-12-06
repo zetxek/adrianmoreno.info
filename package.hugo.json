@@ -23,8 +23,5 @@
   "engines": {
     "node": "22.x",
     "npm": ">= 3.0.0"
-  },
-  "dependencies": {
-    "node-gyp": "^10.2.0"
   }
 }
