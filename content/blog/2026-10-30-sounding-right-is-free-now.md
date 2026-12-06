@@ -12,7 +12,7 @@ The fastest way to become invisible right now is to be _competent_.
 
 Ask a model and you get eight hundred plausible words in ten seconds. A framework, three tidy bullets, a conclusion. Most of it is even correct. Talk was always cheap, but sounding like you knew what you were talking about wasn't. That part took years.
 
-Not anymore. **Plausible is free now, and free things stop being signals.**
+Not anymore. **Sounding right is free now, and free things stop being signals.**
 
 ---
 
@@ -28,31 +28,37 @@ I've stopped asking models whether my writing is any good. They agree with every
 
 ---
 
-### Personality is a spine, not funny socks
+### Personality is an edge, not funny socks
 
 People confuse personality with quirkiness: the funny socks, the emoji in the commit messages, the contrarian take for its own sake. That's decoration. On its own, it's just another flavour of slop.
 
-What I mean is a spine. Say what you actually think, put your name next to it, and don't fold the first time someone pushes back. Some people will roll their eyes. That's fine.
+What I mean is an edge. Say what you actually think, put your name next to it, and don't fold the first time someone pushes back. Some people will roll their eyes. That's fine.
 
-And you need that _on top of_ being good, not instead of it. That's the hard part, because the two pull in opposite directions: **good wants the safest phrasing, a spine wants the true one.**
+And you need that _on top of_ being good, not instead of it. That's the hard part, because the two pull in opposite directions: **good wants the safest phrasing, an edge wants the true one.**
 
 Picture two posts about the same idea. One is technically perfect and could have come from anyone with a style guide. The other opens with something you'd only say to a colleague you trust, goes one paragraph further than it needs to, and ends somewhere slightly uncomfortable. The second one is the one people remember. It's also the one that could be wrong — and that risk is exactly what makes it worth reading.
 
 ---
 
-### Personality attracts. It also repels. Good.
+### Edge attracts. It also repels. Good.
 
 This goes well beyond writing. Whoever hires you, buys from you or works next to you is choosing between options that look the same on paper. Same skills on the CV, same "passionate about quality" on the About page. What tips the decision is whether they remember you, and nobody remembers the option that was fine for everybody.
 
 Rory Sutherland makes this point in _Alchemy_, which [I recommended a while ago]({{< ref "/blog/2025-07-30-why-engineers-need-alchemy-beyond-factual-correctn.md" >}}): don't design for average. Optimise for the average customer and you're optimising for someone who doesn't exist. It's like averaging a Copenhagen January and a Spanish August: you get a pleasant spring day that never actually happens.
 
-Choosing who you're for means choosing who you're not for. The trait that makes the right client think "finally, someone who gets it" is the same one that makes the wrong client quietly close the tab. That's not a failure. That's the differentiation working. A company that wants a safe pair of hands for a safe project should hire someone else, and you both win when you find that out in the first conversation instead of the third month.
+Choosing who you're for means choosing who you're not for. I learned this in my agency years: the trait that made the right client think "finally, someone who gets it" was the same one that made the wrong client quietly close the tab. That's not a failure. That's the differentiation working. A company that wants a safe pair of hands for a safe project should hire someone else, and you both win when you find that out in the first conversation instead of the third month.
 
-It's happened to me. Some people didn't want to work with me, as a hire or as a partner, because we didn't fit. I'm fine with that. The alternative is blending in, and blending in kills the very thing that made anyone look twice. Every person who walks away tells me something about who I'm actually for. I'd rather have that than another polite yes I'd then have to live up to.
+---
 
-<!-- TODO(Adrian): one concrete story here would land much harder than the general claim. An interview, a client or a hire where the fit wasn't there, and what it taught you. -->
+### Same trait, different room
 
-Let me be clear: this isn't a licence for ego. Some work _should_ be beige. A post-mortem or a runbook, anything someone opens at 2am in the middle of an incident, is better boring than memorable. The spine belongs in the parts that carry your name and your judgement.
+I see this from the other side of the table too. I've interviewed plenty of candidates where everything was OK and nothing was exciting. Sometimes OK is exactly what the role needs. But more often than not, I've gone with the person who had a bit more edge: more opinion, more personality. OK fills the seat. Edge is the person you want to have lunch with: someone with a story to tell. Yes, listening matters. But you can also tell a story that keeps people on the edge of their seat.
+
+And I've been on the receiving end, both ways. In Spain, my directness wasn't always well received. Then I moved to the Netherlands, and in my first job there I ended up asking colleagues whether one of them hated me, and what she had against me. Me, the one who was too direct back home. She didn't hate me. She was being direct, giving me useful feedback because she wanted to help: [the kind of feedback I'd later write a whole post about]({{< ref "/blog/2026-10-04-feedback-isnt-attack-its-a-gift.md" >}}).
+
+Whether a trait attracts or repels says as much about the room as about you. I'd rather find the right room than sand myself down for the wrong one.
+
+Let me be clear: this isn't a licence for ego. Some work _should_ be beige. A post-mortem or a runbook, anything someone opens at 2am in the middle of an incident, is better boring than memorable. The edge belongs in the parts that carry your name and your judgement.
 
 _(And I know it's cheaper for me to say this than for someone earlier in their career. A VP can afford to be turned down. An engineer with a mortgage and a visa clock often can't.)_
 
@@ -87,8 +93,6 @@ I'm not anti-AI, far from it: [it made programming fun for me again]({{< ref "/b
 
 I'm glad the baseline went up. Going from incoherent to decent is a real improvement, and sloppy was never the goal. But when everyone can produce plausible paragraphs, plausible stops telling anyone apart. What's left is the part a prompt can't reach: you.
 
-So be good first. Properly, obsessively good at whatever matters to you, because a spine without competence is just slop with confidence. Then write something only you could have written, specific enough that it could fail.
+So yes, be good first. Not "good" in the sanded-down sense: properly, obsessively good at whatever matters to you, because an edge without competence is just slop with confidence. Then write something only you could have written, specific enough that it could fail.
 
-Sounding right is free now. Being someone in particular, for someone in particular, isn't.
-
-**Good gets you considered. A spine gets you chosen.**
+**Good gets you considered. Edge gets you chosen.**
