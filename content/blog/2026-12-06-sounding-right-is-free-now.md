@@ -1,13 +1,15 @@
 +++
 title = "Sounding Right Is Free Now"
 slug = "sounding-right-is-free-now"
-date = 2026-10-30T09:30:00+01:00
+date = 2026-12-06T12:00:00+01:00
 draft = true
 tags = ["article", "ai", "authenticity", "writing", "leadership"]
 categories = ["AI-era Leadership"]
 layout = "blog"
 images = ["/images/blog/sounding-right-is-free-now.jpg"]
 featuredImage = "/images/blog/sounding-right-is-free-now.jpg"
+# Set to true to email this post to newsletter subscribers when it goes live.
+newsletter = true
 +++
 
 The fastest way to become invisible right now is to be _competent_.
