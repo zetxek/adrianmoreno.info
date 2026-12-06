@@ -52,9 +52,9 @@ Choosing who you're for means choosing who you're not for. I learned this in my 
 
 ### Same trait, different room
 
-I see this from the other side of the table too. I've interviewed plenty of candidates where everything was OK and nothing was exciting. Sometimes OK is exactly what the role needs. But more often than not, I've gone with the person who had a bit more edge: more opinion, more personality. OK fills the seat. Edge is the person you want to have lunch with: someone with a story to tell. Yes, listening matters. But you can also tell a story that keeps people on the edge of their seat.
+I see this from the other side of the table too. I've interviewed plenty of candidates where everything was OK and nothing was exciting. Sometimes OK is exactly what the role needs. But more often than not, I've gone with the person who had a bit more edge: more opinion, more personality. OK fills the seat. The ones with edge are the people you want to have lunch with: someone with a story to tell, one that keeps you on the edge of your seat.
 
-And I've been on the receiving end, both ways. In Spain, my directness wasn't always well received. Then I moved to the Netherlands, and in my first job there I ended up asking colleagues whether one of them hated me, and what she had against me. Me, the one who was too direct back home. She didn't hate me. She was being direct, giving me useful feedback because she wanted to help: [the kind of feedback I'd later write a whole post about]({{< ref "/blog/2026-10-04-feedback-isnt-attack-its-a-gift.md" >}}).
+And I've been on both sides of it. In Spain, my directness wasn't always well received. Then I moved to the Netherlands, and in my first job there I ended up asking colleagues whether one of them hated me, and what she had against me. Me, the one who was too direct back home. She didn't hate me. She was being direct, giving me useful feedback because she wanted to help: [the kind of feedback I'd later write a whole post about]({{< ref "/blog/2026-10-04-feedback-isnt-attack-its-a-gift.md" >}}).
 
 Whether a trait attracts or repels says as much about the room as about you. I'd rather find the right room than sand myself down for the wrong one.
 
