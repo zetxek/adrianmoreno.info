@@ -117,7 +117,7 @@
         event.preventDefault();
         var offset = (header ? header.offsetHeight : 0) + nav.offsetHeight + 16;
         var top = target.getBoundingClientRect().top + window.pageYOffset - offset;
-        window.scrollTo({ top: top, behavior: 'smooth' });
+        window.scrollTo({ top: top, behavior: reduceMotion ? 'auto' : 'smooth' });
         history.pushState(null, '', '#' + targetId);
       });
     });
@@ -133,7 +133,7 @@
         var isActive = link.getAttribute('href') === '#' + id;
         link.classList.toggle('active', isActive);
         if (isActive) {
-          link.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          link.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
         }
       });
     }

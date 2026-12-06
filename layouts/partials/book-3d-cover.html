@@ -49,7 +49,8 @@
         {{- $img2x := .Resize (printf "%dx webp q78 Lanczos" $w2x) -}}
       <img
         src="{{ $img1x.RelPermalink }}"
-        srcset="{{ $img1x.RelPermalink }} 1x, {{ $img2x.RelPermalink }} 2x"
+        srcset="{{ $img1x.RelPermalink }} {{ $img1x.Width }}w, {{ $img2x.RelPermalink }} {{ $img2x.Width }}w"
+        sizes="(max-width: 575px) 44vw, {{ $baseWidth }}px"
         width="{{ $img1x.Width }}"
         height="{{ $img1x.Height }}"
         class="{{ $.imgClass }}"
@@ -62,6 +63,18 @@
         decoding="async"
         alt="{{ $alt }}"
       />
+      {{- else }}
+        {{- with $page.Params.cover }}
+      <img
+        src="{{ . }}"
+        width="{{ $.width | default 400 }}"
+        height="{{ math.Round (mul ($.width | default 400) 1.5) }}"
+        class="{{ $.imgClass }}"
+        {{- with $.loading }} loading="{{ . }}"{{ end }}
+        decoding="async"
+        alt="{{ $alt }}"
+      />
+        {{- end }}
       {{- end }}
     </span>
     <span class="book-3d-cover-back" aria-hidden="true"></span>

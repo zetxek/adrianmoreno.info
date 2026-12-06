@@ -9,13 +9,12 @@
     {{ partial "header.html" . }}
 
     {{ $book_categories := slice "Engineering Management" "Organization design" "Software engineering and development" "Technical interview preparation" "Product, strategy and business" "Leadership" "Workplace and culture" "Biographies/company stories" "Psychology (cognitive, evolutionary, philosophy...)" "Society, world and future" "Sport & performance" "My reading list" }}
-    {{ $book_category_acts := slice "Act I" "Act II" "Act III" "Act IV" "Act V" "Act VI" "Act VII" "Act VIII" "Act IX" "Act X" "Act XI" "Coming Soon" }}
+    {{ $book_category_acts := slice "No. 01" "No. 02" "No. 03" "No. 04" "No. 05" "No. 06" "No. 07" "No. 08" "No. 09" "No. 10" "No. 11" "Reading Queue" }}
 
     <section
       id="books"
       class="content-list section section--border-bottom rad-animation-group"
     >
-      {{ partial "book-grain.html" . }}
       <h1 class="visually-hidden">{{ .Title }}</h1>
 
       {{ $featuredBooks := where site.RegularPages "Type" "book" }}
@@ -30,16 +29,16 @@
       {{ $heroBackdropURL := "" }}
       {{ $heroCoverRes := resources.Get (strings.TrimPrefix "/" .Params.cover) }}
       {{ with $heroCoverRes }}
-        {{ $heroBackdropURL = (.Resize "32x webp q60 Lanczos").RelPermalink }}
+        {{ $blurred := (.Resize "96x webp q75") | images.Filter (images.GaussianBlur 10) }}
+        {{ $heroBackdropURL = $blurred.RelPermalink }}
       {{ end }}
       <div class="book-hero">
-        {{/* A ~32px source, upscaled via background-size:cover, reads as an
-             already-blurred backdrop for free — no expensive CSS filter:blur
-             on a full-resolution image needed (see books.scss). */}}
+        {{/* Backdrop is blurred once at build time (96px webp + GaussianBlur),
+             so there is no runtime CSS blur and no upscaled blocky thumb. */}}
         <div class="book-hero-backdrop" style="background-image: url('{{ $heroBackdropURL }}');" aria-hidden="true"></div>
         <div class="book-hero-scrim" aria-hidden="true"></div>
         <div class="container book-hero-inner">
-          <p class="book-hero-eyebrow"><span class="book-hero-live-dot" aria-hidden="true"></span>Now Showing</p>
+          <p class="book-hero-eyebrow">Books &middot; Featured Note</p>
           <div class="book-hero-frame">
             <div class="book-hero-poster">
               {{ partial "book-3d-cover.html" (dict "page" . "imgClass" "book-cover" "loading" "eager" "showCta" false "width" 190) }}
