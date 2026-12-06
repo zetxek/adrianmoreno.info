@@ -2,7 +2,7 @@
 title = "Sounding Right Is Free Now"
 slug = "sounding-right-is-free-now"
 date = 2026-12-06T12:00:00+01:00
-draft = true
+draft = false
 tags = ["article", "ai", "authenticity", "writing", "leadership"]
 categories = ["AI-era Leadership"]
 layout = "blog"
