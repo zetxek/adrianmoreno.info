@@ -44,7 +44,7 @@
     "autoprefixer": "^10.7.0",
     "bootstrap": "^5.3.9",
     "bootstrap-print-css": "^1.0.0",
-    "critical": "^9.0.0",
+    "critical": "^9.1.0",
     "del": "^9.0.1",
     "juice": "^12.2.6",
     "postcss": "^8.5.34",
