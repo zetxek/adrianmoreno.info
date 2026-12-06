@@ -19,9 +19,8 @@
     }
   },
   "dependencies": {
-    "dompurify": "^3.4.18",
+    "dompurify": "^3.5.0",
     "fuse.js": "^7.5.0",
-    "node-gyp": "^13.1.0",
     "playwright": "^1.65.1"
   },
   "scripts": {
@@ -41,13 +40,13 @@
     "@fullhuman/postcss-purgecss": "^9.1.0",
     "@playwright/test": "^1.65.1",
     "@zetxek/adritian-theme-helper": "^1.0.5",
-    "autoprefixer": "^10.6.2",
+    "autoprefixer": "^10.7.0",
     "bootstrap": "^5.3.9",
     "bootstrap-print-css": "^1.0.0",
-    "critical": "^9.0.0",
+    "critical": "^9.1.0",
     "del": "^9.0.1",
     "juice": "^12.2.6",
-    "postcss": "^8.5.33",
+    "postcss": "^8.5.34",
     "postcss-cli": "^12.0.0",
     "postcss-flexbugs-fixes": "^5.0.2",
     "qrcode": "^1.5.4",
