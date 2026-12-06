@@ -28,7 +28,7 @@
 {{- if isset $page.Params "book_authors" }}{{ $authors = delimit $page.Params.book_authors ", " }}{{ end -}}
 {{- $summary := $page.Summary | plainify -}}
 {{- if $page.Params.cover }}
-<span class="book-3d" data-book-3d>
+<span class="book-3d"{{ if and $summary $flip .showCta }} data-book-3d{{ end }}>
   <span class="book-3d-pages" aria-hidden="true"></span>
   <span class="book-3d-spine" aria-hidden="true"></span>
   {{- $flip := true -}}
