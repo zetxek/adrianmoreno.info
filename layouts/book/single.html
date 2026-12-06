@@ -60,7 +60,7 @@
         <div class="row book-single-header gy-4">
           <div class="col-12 col-lg-4">
             <div class="book-single-cover-frame">
-              {{ partial "book-3d-cover.html" (dict "page" . "imgClass" "book-single-cover" "loading" "eager" "showCta" false "width" 280) }}
+              {{ partial "book-3d-cover.html" (dict "page" . "imgClass" "book-single-cover" "loading" "eager" "showCta" false "flip" false "width" 280 "sizes" "(max-width: 991px) min(92vw, 280px), 280px") }}
             </div>
           </div>
           <div class="col-12 col-lg-8">

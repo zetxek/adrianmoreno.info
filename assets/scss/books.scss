@@ -24,7 +24,7 @@ $book-hero-fg-muted: rgba(246, 241, 230, 0.72);
   --cinema-fg: #201b14;
   --cinema-fg-rgb: 32, 27, 20;
   --cinema-fg-muted: rgba(32, 27, 20, 0.72);
-  --cinema-accent-fg: #8a5f18; // deeper brass for accent text/borders on light
+  --cinema-accent-fg: #764f10; // deeper brass for accent text/pills on light (>=4.5:1 on the 16% accent wash)
 }
 
 [data-bs-theme="dark"] #books,
@@ -54,6 +54,9 @@ $book-hero-fg-muted: rgba(246, 241, 230, 0.72);
 // ---------------------------------------------------------------------------
 .book-hero {
   position: relative;
+  isolation: isolate; // keeps the z-index:-2 backdrop inside the hero
+  background-color: $book-hero-scrim; // scrim still reads with no backdrop
+  scroll-margin-top: calc(var(--book-header-offset, 90px) + 4.5rem);
   overflow: hidden;
   padding: 3.5rem 0 3rem;
   margin-bottom: 0.5rem;
@@ -766,8 +769,15 @@ $book-hero-fg-muted: rgba(246, 241, 230, 0.72);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html:has(#books) {
+  html:has(#books),
+  html:has(#book) {
     scroll-behavior: auto;
+  }
+
+  .book-3d,
+  .book-3d-cover,
+  .book-3d-page {
+    transition: none !important;
   }
 
   .book-hero-cta,
@@ -1193,6 +1203,9 @@ $book-hero-fg-muted: rgba(246, 241, 230, 0.72);
   margin-bottom: 1rem;
 
   a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem; // 40px
     color: var(--cinema-fg-muted);
     text-decoration: none;
 
@@ -1281,7 +1294,7 @@ $book-hero-fg-muted: rgba(246, 241, 230, 0.72);
 .book-single-category {
   display: inline-flex;
   align-items: center;
-  min-height: 2.25rem; // 36px
+  min-height: 2.5rem; // 40px
   font-size: 0.8rem;
   padding: 0.35rem 0.85rem;
   border-radius: 999px;
@@ -1517,7 +1530,8 @@ a.book-detail-goodreads {
 .book-single-back a:focus-visible,
 .book-single-category:focus-visible,
 a.book-single-goodreads:focus-visible,
-.book-pager-card:focus-visible {
+.book-pager-card:focus-visible,
+a.book-detail-goodreads:focus-visible {
   outline: 2px solid var(--cinema-accent-fg);
   outline-offset: 3px;
   border-radius: 4px;

@@ -14,6 +14,12 @@
                the full text alongside the cover)
     loading  - optional `loading` attribute value for the <img>. "eager"
                also adds fetchpriority="high" (above-the-fold covers only).
+    sizes    - optional `sizes` attribute for the <img>; defaults to
+               "(max-width: 575px) 44vw, <width>px".
+    flip     - optional bool (default true). The inner `.book-3d-page` face
+               is only rendered when flip is true AND showCta is true;
+               otherwise it is omitted from the DOM (no dead, focusable
+               excerpt markup on single pages / hero).
     width    - target 1x display width in px used to pick a resize target;
                a 2x source is generated too for srcset. Defaults to 400.
 */ -}}
@@ -25,12 +31,12 @@
 <span class="book-3d" data-book-3d>
   <span class="book-3d-pages" aria-hidden="true"></span>
   <span class="book-3d-spine" aria-hidden="true"></span>
-  {{- if $summary }}
+  {{- $flip := true -}}
+  {{- if eq .flip false }}{{ $flip = false }}{{ end -}}
+  {{- if and $summary $flip .showCta }}
   <span class="book-3d-page" aria-hidden="true">
     <span class="book-3d-page-text">{{ $summary }}</span>
-    {{- if .showCta }}
     <span class="book-3d-page-cta">Click to read more &rarr;</span>
-    {{- end }}
   </span>
   {{- end }}
   <span class="book-3d-cover">
@@ -50,7 +56,7 @@
       <img
         src="{{ $img1x.RelPermalink }}"
         srcset="{{ $img1x.RelPermalink }} {{ $img1x.Width }}w, {{ $img2x.RelPermalink }} {{ $img2x.Width }}w"
-        sizes="(max-width: 575px) 44vw, {{ $baseWidth }}px"
+        sizes="{{ $.sizes | default (printf "(max-width: 575px) 44vw, %dpx" $baseWidth) }}"
         width="{{ $img1x.Width }}"
         height="{{ $img1x.Height }}"
         class="{{ $.imgClass }}"
@@ -66,7 +72,7 @@
       {{- else }}
         {{- with $page.Params.cover }}
       <img
-        src="{{ . }}"
+        src="{{ . | relURL }}"
         width="{{ $.width | default 400 }}"
         height="{{ math.Round (mul ($.width | default 400) 1.5) }}"
         class="{{ $.imgClass }}"
