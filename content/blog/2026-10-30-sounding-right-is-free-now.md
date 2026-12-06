@@ -6,6 +6,8 @@ draft = true
 tags = ["article", "ai", "authenticity", "writing", "leadership"]
 categories = ["AI-era Leadership"]
 layout = "blog"
+images = ["/images/blog/sounding-right-is-free-now.jpg"]
+featuredImage = "/images/blog/sounding-right-is-free-now.jpg"
 +++
 
 The fastest way to become invisible right now is to be _competent_.
@@ -20,7 +22,7 @@ Not anymore. **Sounding right is free now, and free things stop being signals.**
 
 Optimise for "good" and you optimise toward the middle. Good is what's left after you sand off everything someone might disagree with. Follow enough best practice and you sound like everyone else who followed it.
 
-You've read that voice. It restates the question, adds context nobody asked for, weighs a few balanced considerations, and concludes that it depends. Flawless. Completely beige.
+You've read that voice. It restates the question, adds context nobody asked for, weighs a few balanced considerations, and concludes that it depends. Flawless. Completely beige.[^illustration]
 
 Put a model behind it and the pull gets stronger. It has read every beige article and every breathless LinkedIn "win", so when you ask it to improve your draft, it confidently walks you to the middle.
 
@@ -96,3 +98,7 @@ I'm glad the baseline went up. Going from incoherent to decent is a real improve
 So yes, be good first. Not "good" in the sanded-down sense: properly, obsessively good at whatever matters to you, because an edge without competence is just slop with confidence. Then write something only you could have written, specific enough that it could fail.
 
 **Good gets you considered. Edge gets you chosen.**
+
+[^illustration]: The illustration at the top of this post was generated with Google Gemini, from this prompt:
+
+    > A wide 16:9 editorial illustration in a detailed retro-vintage comic style. A crowded open-plan office seen from slightly above, every person, desk, screen and coffee mug rendered in flat shades of beige and grey, all wearing identical polite expressions. In the middle, one person at a desk is rendered in full warm colour, leaning forward mid-sentence with an animated, slightly mischievous expression, as if saying something everyone else is thinking but nobody dares say. A few heads in the beige crowd are turning toward them, some intrigued, some mildly scandalised. Soft halftone texture, muted palette except the one figure. No text, no logos, no speech bubbles.
