@@ -50,4 +50,35 @@ test.describe('/cv page', () => {
 
     await page.screenshot({ path: 'test-results/cv-cover.png', fullPage: true });
   });
+
+    // WCAG 2.5.8 (Target Size Minimum, AA): the three icon-only links in the
+    // Information block are pointer targets with no inline-text exception, so
+    // each needs a 24 x 24 px hit box - while the glyph stays 3.6mm and the row
+    // keeps its line-height, or the printed CV spills onto an extra page.
+    test('sidebar icon links have a 24px target that costs no layout', async ({ page }) => {
+        await page.goto('/cv/');
+
+        const icons = page.locator('.cv-info__links a');
+        await expect(icons).toHaveCount(3);
+        for (let i = 0; i < 3; i++) {
+            const box = await icons.nth(i).boundingBox();
+            expect(box.width).toBeGreaterThanOrEqual(24);
+            expect(box.height).toBeGreaterThanOrEqual(24);
+        }
+
+        // The hit box grows around the glyph; the glyph itself is unchanged.
+        await expect(page.locator('.cv-info__icon')).toHaveCount(3);
+        const glyph = await page.locator('.cv-info__icon').first().boundingBox();
+        expect(glyph.height).toBeLessThan(16);
+
+        // 13.6px of row, not 24px: the enlarged box is offset by a negative margin.
+        const row = await page.locator('.cv-info__links').boundingBox();
+        expect(row.height).toBeLessThan(20);
+
+        // Explicit allowlist of the two axe `target-size` nodes that remain: the
+        // tel:/mailto: links are the text of their own <dd>, i.e. the inline-text
+        // exception. Asserting them here means losing one is not silent.
+        await expect(page.locator('.cv-info__list a[href^="tel:"]')).toHaveCount(1);
+        await expect(page.locator('.cv-info__list a[href^="mailto:"]')).toHaveCount(1);
+    });
 });
