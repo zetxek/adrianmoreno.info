@@ -14,10 +14,16 @@ $book-hero-scrim: #14110d;
 $book-hero-fg: #f6f1e6;
 $book-hero-fg-muted: rgba(246, 241, 230, 0.72);
 
+// The site header is `position:fixed` and transparent in the theme, which is
+// fine over a dark hero on other pages. Here the hero is dark in the LIGHT
+// theme too, so a transparent header put near-black nav links on #14110d as
+// the hero slid underneath (~1.1:1). The header therefore carries the page
+// surface as well, so the nav is legible in every scroll state.
 #books,
 #book,
 .book-detail-modal,
-.book-scrollnav-overlay {
+.book-scrollnav-overlay,
+.books-page .header.fixed-top {
   --cinema-bg-1: #ffffff;
   --cinema-bg-2: #f6f3ec;
   --cinema-bg-3: #ece6d8;
@@ -30,7 +36,8 @@ $book-hero-fg-muted: rgba(246, 241, 230, 0.72);
 [data-bs-theme="dark"] #books,
 [data-bs-theme="dark"] #book,
 [data-bs-theme="dark"] .book-detail-modal,
-[data-bs-theme="dark"] .book-scrollnav-overlay {
+[data-bs-theme="dark"] .book-scrollnav-overlay,
+[data-bs-theme="dark"] .books-page .header.fixed-top {
   --cinema-bg-1: #12100e;
   --cinema-bg-2: #1b1814;
   --cinema-bg-3: #26211b;
@@ -42,10 +49,24 @@ $book-hero-fg-muted: rgba(246, 241, 230, 0.72);
 
 #books,
 #book {
-  position: relative;
-  isolation: isolate;
-  background: radial-gradient(ellipse 120% 60% at 50% -10%, var(--cinema-bg-3), var(--cinema-bg-1) 70%);
-  color: var(--cinema-fg);
+ position: relative;
+ isolation: isolate;
+ background: radial-gradient(ellipse 120% 60% at 50% -10%, var(--cinema-bg-3), var(--cinema-bg-1) 70%);
+ color: var(--cinema-fg);
+}
+
+// The theme's header is transparent so other pages can bleed a hero under it.
+// On these pages the hero is dark in both themes, so the header carries the
+// page surface and a hairline; the theme already flips nav/brand colour per
+// theme, so no colour is set here. Without this the nav sat black-on-#14110d.
+.books-page .header.fixed-top {
+ background: var(--cinema-bg-1);
+ border-bottom: 1px solid rgba(var(--cinema-fg-rgb), 0.08);
+}
+
+// Long-form intro: hold a readable measure instead of the full container.
+.books-page .book-intro {
+ max-width: 62ch;
 }
 
 // ---------------------------------------------------------------------------
