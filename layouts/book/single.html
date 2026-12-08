@@ -49,9 +49,9 @@
       {{ end }}
     {{ end }}
 
-    <section
-      id="book"
-      class="section section--border-bottom rad-animation-group book-single">
+    <main
+    id="book"
+    class="section section--border-bottom rad-animation-group book-single">
       <div class="container" id="book-viewport">
         <p class="book-single-back">
           <a href="{{ "books" | relURL }}">&larr; Back to all books</a>
@@ -131,7 +131,7 @@
         </nav>
         {{ end }}
       </div>
-    </section>
+    </main>
 
     {{ partial "footer.html" . }} {{ partial "base-foot.html" . }}
     <script src="{{ "js/books.js" | relURL }}" defer></script>
