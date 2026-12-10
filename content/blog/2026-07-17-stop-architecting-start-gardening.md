@@ -18,7 +18,7 @@ We're trained to treat software like architecture. Blueprints, foundations, load
 
 ---
 
-### We're Trained to Draw Cathedrals
+## We're Trained to Draw Cathedrals
 
 Part of the problem starts early. Engineering education rewards complexity. You learn design patterns and feel obligated to use them, whether or not the problem calls for one. The assignments that get the top marks are the ones with elegant architectures, clean abstractions, designs that would make sense... if you were starting from a blank slate. We're trained to optimize for *technical correctness in a vacuum* — as if the system you're building is the only one that will ever exist.
 
@@ -34,7 +34,7 @@ Pretending you're starting from zero ignores the single most important constrain
 
 ---
 
-### Tend, Don't Raze
+## Tend, Don't Raze
 
 Big bang rewrites fail because every assumption has to be right simultaneously. Every weed you pull reveals a root system you didn't know existed. Every flower you replant dies while you're busy on the other side of the yard. If one thing is wrong — and one thing is always wrong — you don't find out until the end, when the cost of replanting is highest.
 
@@ -50,7 +50,7 @@ Software and orgs aren't different in this respect. Both are systems with feedba
 
 ---
 
-### When the Soil Is Poisoned
+## When the Soil Is Poisoned
 
 Let me be clear: this isn't an excuse for cowardice. Some systems are beyond saving — and gardening will tell you which ones.
 
@@ -62,7 +62,7 @@ The price of getting this wrong is catastrophic: a year rebuilding, nothing ship
 
 ---
 
-### How to Sell Gardening
+## How to Sell Gardening
 
 The single biggest obstacle isn't technical. It's organizational. Your manager, their manager, your clients, your stakeholders — they want the blueprint. They want the Gantt chart. They want a date. "We're going to tend the garden and see what grows" doesn't sound like a plan. It sounds like you don't have one.
 

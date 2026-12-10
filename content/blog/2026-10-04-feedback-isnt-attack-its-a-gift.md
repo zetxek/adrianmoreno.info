@@ -23,7 +23,7 @@ The fear is human. But if you act on it, you leave someone alone with a problem 
 
 ---
 
-### Silence protects you, not them
+## Silence protects you, not them
 
 I've seen what that silence costs:
 
@@ -37,7 +37,7 @@ Staying quiet doesn't spare them any of that. It spares *you* an uncomfortable c
 
 ---
 
-### You can't hold people accountable for what you never said
+## You can't hold people accountable for what you never said
 
 With the developers, I was the one who finally said it. First they were surprised: why had nobody told them? Then defensive. Then they accepted it and acted on it: they asked for more feedback, and used more visuals and metaphors. It took time to sink in. One more reason to say it early.
 
@@ -49,7 +49,7 @@ It also shows you who you're working with. Good teammates act on it and improve,
 
 ---
 
-### The three excuses
+## The three excuses
 
 **"It's just my opinion."** Yes, and that's what makes it useful. They can't see themselves from where you're standing. You're not delivering a verdict; you're reporting what you saw. They decide what to do with it.
 
@@ -59,7 +59,7 @@ It also shows you who you're working with. Good teammates act on it and improve,
 
 ---
 
-### Ruinous Empathy is the real trap
+## Ruinous Empathy is the real trap
 
 Kim Scott's [Radical Candor]({{< ref "/book/radical-candor.md" >}}) ([website](https://www.radicalcandor.com)) gives this a name. Her framework has two axes: **care personally** and **challenge directly**.
 
@@ -71,7 +71,7 @@ The way out isn't to care less. It's to add the challenge.
 
 ---
 
-### How to say it without attacking
+## How to say it without attacking
 
 **Check your motive first.** Are you saying this to help them, or to vent? If it's to vent, wait until it isn't.
 
@@ -81,7 +81,7 @@ The way out isn't to care less. It's to add the challenge.
 
 ---
 
-### The test
+## The test
 
 When I hesitate, I ask myself one question: **if I were making this mistake, would I want someone to tell me?**
 
