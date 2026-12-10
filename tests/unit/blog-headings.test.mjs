@@ -52,3 +52,33 @@ test('no blog post body contains an H1 heading', () => {
     );
   }
 });
+
+test('no blog post body skips a heading level (title is H1)', () => {
+  assert.ok(files.length > 100, `expected >100 content/blog/*.md files, found ${files.length}`);
+
+  for (const file of files) {
+    const raw = fs.readFileSync(path.join(BLOG_DIR, file), 'utf8');
+    const body = stripFrontmatter(raw);
+    const problems = [];
+    let previous = 1;
+    let inCodeBlock = false;
+    for (const line of body.split('\n')) {
+      if (line.startsWith('```')) {
+        inCodeBlock = !inCodeBlock;
+        continue;
+      }
+      if (inCodeBlock) {
+        continue;
+      }
+      const match = /^(#{2,6})\s/.exec(line);
+      if (match) {
+        const level = match[1].length;
+        if (level > previous + 1) {
+          problems.push(`"${line}" jumps to h${level} after h${previous}`);
+        }
+        previous = level;
+      }
+    }
+    assert.deepEqual(problems, [], `${file} has heading-level skips: ${problems.join('; ')}`);
+  }
+});

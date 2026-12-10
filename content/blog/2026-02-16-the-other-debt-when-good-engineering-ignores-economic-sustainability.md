@@ -19,7 +19,7 @@ We wouldn't accept a civil engineer designing a bridge that's structurally perfe
 
 ---
 
-### Why We Have This Blind Spot
+## Why We Have This Blind Spot
 
 **Engineers, by formation, are trained to optimize for correctness, not for cost.** We are taught algorithms, design patterns, system design - but very few of us are taught to think about the economic implications of our technical decisions.   
 
@@ -29,7 +29,7 @@ But that's a naivety we can't afford - especially not our employers. The busines
 
 ---
 
-### What Economically Sustainable Engineering Looks Like
+## What Economically Sustainable Engineering Looks Like
 
 It's not about cutting corners. It's about making informed trade-offs:
 
@@ -46,7 +46,7 @@ The right spot on the spectrum depends on context.
 
 ---
 
-### The Engineer's Responsibility
+## The Engineer's Responsibility
 
 I'm not arguing against quality. **I'm arguing for a broader definition of quality** - one that includes the economic viability of what we build.
 
