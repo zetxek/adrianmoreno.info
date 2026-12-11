@@ -1147,10 +1147,40 @@ func htmlToMarkdown(html string) string {
 	// Convert headers. The Hugo layout renders the page's H1 from the
 	// front-matter title, but LinkedIn article exports repeat the article
 	// title as an <h1> in the body, so converted bodies must start at h2.
-	content = regexp.MustCompile(`(?s)<h1[^>]*>(.*?)</h1>`).ReplaceAllString(content, "\n## $1\n\n")
-	content = regexp.MustCompile(`(?s)<h2[^>]*>(.*?)</h2>`).ReplaceAllString(content, "\n## $1\n\n")
-	content = regexp.MustCompile(`(?s)<h3[^>]*>(.*?)</h3>`).ReplaceAllString(content, "\n### $1\n\n")
-	content = regexp.MustCompile(`(?s)<h4[^>]*>(.*?)</h4>`).ReplaceAllString(content, "\n#### $1\n\n")
+	//
+	// Normalise the top level: scan for the shallowest heading actually
+	// present (h1..h4) and shift every heading down so that the shallowest
+	// one becomes an h2. A body whose minimum heading is already h1 or h2 is
+	// byte-identical to the legacy behaviour; a body whose minimum is h3
+	// (e.g. the writer used the editor's "small heading" style) gives h3->h2
+	// and h4->h3, so converted bodies never skip from the page h1 down to h3.
+	minLevel := 99
+	// Scan with the same case sensitivity as the replacements below, so a
+	// tag that will not be converted cannot influence the shift.
+	if matches := regexp.MustCompile(`<h([1-4])`).FindAllStringSubmatch(content, -1); len(matches) == 0 {
+		minLevel = 2
+	} else {
+		for _, m := range matches {
+			var lvl int
+			fmt.Sscanf(m[1], "%d", &lvl)
+			if lvl < minLevel {
+				minLevel = lvl
+			}
+		}
+	}
+	shift := 0
+	if minLevel > 2 {
+		shift = minLevel - 2
+	}
+	for level := 1; level <= 4; level++ {
+		newLevel := level - shift
+		if newLevel < 2 {
+			newLevel = 2
+		}
+		marker := strings.Repeat("#", newLevel)
+		pattern := fmt.Sprintf(`(?s)<h%d[^>]*>(.*?)</h%d>`, level, level)
+		content = regexp.MustCompile(pattern).ReplaceAllString(content, "\n"+marker+" $1\n\n")
+	}
 
 	// Convert paragraphs: <p>text</p> -> text followed by blank line
 	content = regexp.MustCompile(`(?s)<p[^>]*>(.*?)</p>`).ReplaceAllString(content, "$1\n\n")
