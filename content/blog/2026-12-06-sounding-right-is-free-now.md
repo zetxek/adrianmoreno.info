@@ -20,7 +20,7 @@ Not anymore. **Sounding right is free now, and free things stop being signals.**
 
 ---
 
-### Good is the average of everyone else's best practice
+## Good is the average of everyone else's best practice
 
 Optimise for "good" and you optimise toward the middle. Good is what's left after you sand off everything someone might disagree with. Follow enough best practice and you sound like everyone else who followed it.
 
@@ -32,7 +32,7 @@ I've stopped asking models whether my writing is any good. They agree with every
 
 ---
 
-### Personality is an edge, not funny socks
+## Personality is an edge, not funny socks
 
 People confuse personality with quirkiness: the funny socks, the emoji in the commit messages, the contrarian take for its own sake. That's decoration. On its own, it's just another flavour of slop.
 
@@ -44,7 +44,7 @@ Picture two posts about the same idea. One is technically perfect and could have
 
 ---
 
-### Edge attracts. It also repels. Good.
+## Edge attracts. It also repels. Good.
 
 This goes well beyond writing. Whoever hires you, buys from you or works next to you is choosing between options that look the same on paper. Same skills on the CV, same "passionate about quality" on the About page. What tips the decision is whether they remember you, and nobody remembers the option that was fine for everybody.
 
@@ -54,7 +54,7 @@ Choosing who you're for means choosing who you're not for. I learned this in my 
 
 ---
 
-### Same trait, different room
+## Same trait, different room
 
 I see this from the other side of the table too. I've interviewed plenty of candidates where everything was OK and nothing was exciting. Sometimes OK is exactly what the role needs. But more often than not, I've gone with the person who had a bit more edge: more opinion, more personality. OK fills the seat. The ones with edge are the people you want to have lunch with: someone with a story to tell, one that keeps you on the edge of your seat.
 
@@ -70,7 +70,7 @@ So pick your few, and be their obvious yes.
 
 ---
 
-### What authenticity actually costs
+## What authenticity actually costs
 
 Authenticity gets treated as a trait: you have it or you don't. I see it more as a bill that keeps arriving. Mine usually has four lines:
 
@@ -83,7 +83,7 @@ _(Most AI-assisted writing gives itself away because nothing in it cost the auth
 
 ---
 
-### How I use the tools without sounding like one
+## How I use the tools without sounding like one
 
 I'm not anti-AI, far from it: [it made programming fun for me again]({{< ref "/blog/2025-05-07-vibe-coding-has-made-programming-fun-for-me-aga.md" >}}). But I treat it like [a brilliant, overeager junior]({{< ref "/blog/2025-10-18-you-might-be-outraged-at-the-wrong-thing-about-ai.md" >}}), not a co-author. In practice:
 
