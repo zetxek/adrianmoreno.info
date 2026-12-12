@@ -86,6 +86,12 @@ $book-hero-fg-muted: rgba(246, 241, 230, 0.72);
  border-bottom: 1px solid rgba(var(--cinema-fg-rgb), 0.08);
 }
 
+// The hero opens the list page, so drop the theme's .section top padding:
+// it left an empty band of page surface between the breadcrumb and the hero.
+.books-page #books {
+ padding-top: 0;
+}
+
 // Long-form intro: hold a readable measure instead of the full container.
 .books-page .book-intro {
  max-width: 62ch;
