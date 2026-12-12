@@ -109,6 +109,7 @@
 
     // Smooth-scroll to category sections, accounting for the fixed header + pinned nav.
     var navLinks = nav.querySelectorAll('.book-nav-link');
+    var navList = nav.querySelector('.book-nav-list');
     navLinks.forEach(function (link) {
       link.addEventListener('click', function (event) {
         var targetId = link.getAttribute('href').slice(1);
@@ -133,7 +134,14 @@
         var isActive = link.getAttribute('href') === '#' + id;
         link.classList.toggle('active', isActive);
         if (isActive) {
-          link.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+          // Scroll the pill list only. scrollIntoView() also scrolls the page
+          // when the nav is off-screen, which skipped the hero on load.
+          var listRect = navList.getBoundingClientRect();
+          var linkRect = link.getBoundingClientRect();
+          navList.scrollBy({
+            left: linkRect.left + linkRect.width / 2 - (listRect.left + listRect.width / 2),
+            behavior: reduceMotion ? 'auto' : 'smooth'
+          });
         }
       });
     }
