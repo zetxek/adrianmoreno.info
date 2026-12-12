@@ -1,4 +1,4 @@
-<main class="cv">
+<div class="cv">
   {{/* HEADER */}}
   <header class="cv__header">
     <div class="cv__header-inner">
@@ -87,7 +87,7 @@
     </section>
 
     {{/* RIGHT COLUMN: SIDEBAR */}}
-    <aside class="cv__sidebar">
+    <aside class="cv__sidebar" aria-label="Skills, information and education">
 
       {{/* SKILLS */}}
       {{ with hugo.Data.cv.skills }}
@@ -171,4 +171,4 @@
     <span>{{ hugo.Data.cv.footer.url }}</span>
     <span class="cv__updated">Last updated: {{ now.Format "2006-01-02" }}</span>
   </footer>
-</main>
+</div>

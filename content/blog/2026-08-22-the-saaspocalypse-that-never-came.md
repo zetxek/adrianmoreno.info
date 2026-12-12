@@ -28,7 +28,7 @@ But a hammer doesn't tell you _which nails are worth hitting_.
 
 ---
 
-### Detour: what makes your beer taste better
+## Detour: what makes your beer taste better
 
 The line comes from [a talk Jeff Bezos gave at Y Combinator's Startup School in 2008](https://www.youtube.com/watch?v=6nKfFHuouzA)[^acquired], when AWS was barely two years old: he'd visited an old brewery that, in the early 1900s, generated its own electricity — not out of ambition, but because there was no grid to buy it from. Somebody there effectively had a full-time job running a power plant. Then the grid arrived, and the breweries plugged in.
 
@@ -52,7 +52,7 @@ That's the trade, and it has nothing to do with AI. AI just lowers the cost of *
 
 ---
 
-### The bill arrives later
+## The bill arrives later
 
 Here's the part that gets skipped in the demo.
 
@@ -69,7 +69,7 @@ None of those line items appear in the sprint where the thing gets built. All of
 
 ---
 
-### So why did everyone get this so wrong?
+## So why did everyone get this so wrong?
 
 The forecast wasn't stupid. It rested on two assumptions that nobody looked at closely enough.
 
@@ -95,7 +95,7 @@ Which is the miscalibration in one sentence: **the market priced SaaS as softwar
 
 ---
 
-### Now, the nuance: the change that actually happened
+## Now, the nuance: the change that actually happened
 
 I'd be doing the same thing I criticize if I stopped here and declared "buy everything, nothing changed." Something did change.
 
@@ -117,7 +117,7 @@ That last one is the expensive mistake, and it's the one nobody notices for two 
 
 ---
 
-### Where AI actually earns its keep
+## Where AI actually earns its keep
 
 Here's what I think the real killer app is, and it isn't replacing your vendors. It's about blending them together, with a layer that is unique to your organization. The glue. The workflow. The reports nobody else needs but help your team deliver a great service. The integrations that make the whole thing work together, in that exact combination of providers that works great for you.
 
@@ -129,7 +129,7 @@ This is the same shift I described when I argued we should [be a shepherd, not a
 
 ---
 
-### A test you can run in a meeting
+## A test you can run in a meeting
 
 When someone in your organization proposes building instead of buying, three questions get you most of the way there:
 

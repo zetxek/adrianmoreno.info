@@ -1,3 +1,25 @@
+// ---------------------------------------------------------------------------
+// Bootstrap's modal component — the book-detail dialog (static/js/books.js)
+// is built from Bootstrap's modal classes, but the theme's curated import list
+// (assets/scss/adritian.scss) deliberately ships only the components its own
+// layouts use, so `.modal`/`.modal-dialog`/`.modal-backdrop`/`.btn-close` are
+// never emitted. Without them the dialog is an inert, invisible block at the
+// end of the document, the close button has no icon, and its JS-injected
+// `<h2>` heading is empty on load (axe `empty-heading`). Importing the
+// component here keeps the cost on this site's own books sheet instead of
+// adding unused CSS to every site built with the theme.
+// The preamble (functions/variables/maps/mixins) emits no CSS; it only makes
+// the component's Sass variables and mixins resolvable in this standalone
+// compile (each `params.plugins.scss` entry is compiled on its own).
+// ---------------------------------------------------------------------------
+@import "bootstrap/functions";
+@import "bootstrap/variables";
+@import "bootstrap/variables-dark";
+@import "bootstrap/maps";
+@import "bootstrap/mixins";
+@import "bootstrap/modal";
+@import "bootstrap/close";
+
 $book-accent: #478079;
 
 // ---------------------------------------------------------------------------
