@@ -1,4 +1,4 @@
 ---
-title: "Adrián Moreno Peña | VP of Technology @ Worksome ⸱ Product & Engineering Leader (Copenhagen)"
+title: "Adrián Moreno Peña | SVP Product & Engineering @ Worksome (Copenhagen)"
 type: home
 ---
