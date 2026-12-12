@@ -247,6 +247,12 @@ a { color: inherit; text-decoration: none; }
 }
 .cv-xp__bullets li { margin: 0; font-size: 6.8pt; line-height: 1.2; }
 
+/* Inline company links sit inside a run of sentence text and the palette sets
+ them apart by colour alone ($teal-ink), which WCAG 1.4.1 (Use of Colour) does
+ not allow — the underline is the non-colour cue. Scoped to the <a> form: the
+ same class is also worn by a plain <span> for entries without a URL. */
+a.cv-xp__company { text-decoration: underline; text-decoration-thickness: from-font; }
+
 
 /* Compact rows */
 .cv-xp__item--compact { padding: 0.3mm 0; }
