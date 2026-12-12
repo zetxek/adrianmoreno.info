@@ -4,9 +4,6 @@ on:
   push:
     branches:
       - main
-      - develop
-      - feature/github-actions
-      - '*'
 
 jobs:
   build-and-deploy:
@@ -42,11 +39,6 @@ jobs:
       #   with:
       #     message: 'Update critical CSS'
       #     add: 'assets/css/critical.css'
-      
-      - name: Set up Python 3.8
-        uses: actions/setup-python@v5
-        with:
-          python-version: 3.8
       
       - name: Upload to S3
         uses: actions/upload-artifact@v4

@@ -49,15 +49,15 @@
       {{ end }}
     {{ end }}
 
-    <section
-      id="book"
-      class="section section--border-bottom rad-animation-group book-single">
+    <main
+    id="book"
+    class="section section--border-bottom rad-animation-group book-single">
       <div class="container" id="book-viewport">
         <p class="book-single-back">
           <a href="{{ "books" | relURL }}">&larr; Back to all books</a>
         </p>
 
-        <div class="row book-single-header gy-4">
+        <div id="main-content" tabindex="-1" class="row book-single-header gy-4">
           <div class="col-12 col-lg-4">
             <div class="book-single-cover-frame">
               {{ partial "book-3d-cover.html" (dict "page" . "imgClass" "book-single-cover" "loading" "eager" "showCta" false "flip" false "width" 280 "sizes" "(max-width: 304px) 92vw, 280px") }}
@@ -132,7 +132,7 @@
         </nav>
         {{ end }}
       </div>
-    </section>
+    </main>
 
     {{ partial "footer.html" . }} {{ partial "base-foot.html" . }}
     <script src="{{ "js/books.js" | relURL }}" defer></script>

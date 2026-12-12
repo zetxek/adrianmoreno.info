@@ -14,8 +14,9 @@
     <section
       id="books"
       class="content-list section section--border-bottom rad-animation-group"
+ aria-labelledby="books-title"
     >
-      <h1 class="visually-hidden">{{ .Title }}</h1>
+      <h1 id="books-title" class="visually-hidden">{{ .Title }}</h1>
 
       {{ $featuredBooks := where site.RegularPages "Type" "book" }}
       {{ $featuredBooks = where $featuredBooks "Draft" false }}
@@ -63,7 +64,7 @@
       {{ end }}
       {{ end }}
 
-      <div class="container-fluid px-4">
+      <div id="main-content" tabindex="-1" class="container-fluid px-4">
         <div class="container mb-4">
         <p class="lead book-intro">📚 This is a <strong>list of the books that have made a dent on me</strong>, especially focused on non fiction. It represents the areas where I have an interest or a passion, either professionally, as a hobby, or intellectually. I have always wanted to have a "Recommendation list", and it's one of the common questions when discussing a topic that I found myself attracted to - as I will name drop or quote the book.
         <br/>I have included only books that I have read - so I can have a chat about them, and the "wishlist" at the bottom.

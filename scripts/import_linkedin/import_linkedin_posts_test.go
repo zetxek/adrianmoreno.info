@@ -142,14 +142,28 @@ func TestHtmlToMarkdown_ConvertsHeaders(t *testing.T) {
 
 	result := htmlToMarkdown(input)
 
-	if !strings.Contains(result, "# Main Title") {
-		t.Errorf("H1 should become '# Main Title', got: %s", result)
+	// H1 is demoted to h2 because the Hugo layout renders the page's H1
+	// from the front-matter title; see htmlToMarkdown's header comment.
+	if !strings.Contains(result, "## Main Title") {
+		t.Errorf("H1 should become '## Main Title', got: %s", result)
 	}
 	if !strings.Contains(result, "## Subtitle") {
 		t.Errorf("H2 should become '## Subtitle', got: %s", result)
 	}
 	if !strings.Contains(result, "### Section") {
 		t.Errorf("H3 should become '### Section', got: %s", result)
+	}
+}
+
+func TestHtmlToMarkdown_NeverEmitsH1(t *testing.T) {
+	input := `<h1>Main Title</h1><h2>Subtitle</h2><h3>Section</h3><h4>Detail</h4>`
+
+	result := htmlToMarkdown(input)
+
+	for _, line := range strings.Split(result, "\n") {
+		if strings.HasPrefix(line, "# ") {
+			t.Errorf("converted output must not contain an H1 line, got: %q in: %s", line, result)
+		}
 	}
 }
 
@@ -435,5 +449,58 @@ func TestFullPostProcessing_Article(t *testing.T) {
 	}
 	if !strings.Contains(content, "**") {
 		t.Errorf("Bold should be converted to markdown, got:\n%s", content)
+	}
+}
+
+func headingLines(md string) []string {
+	var out []string
+	for _, line := range strings.Split(md, "\n") {
+		l := strings.TrimSpace(line)
+		if strings.HasPrefix(l, "#") {
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
+func TestHtmlToMarkdown_NormalisesTopLevelHeading(t *testing.T) {
+	cases := []struct {
+		name string
+		in   string
+		want []string
+	}{
+		{
+			name: "min h3 shifts to h2",
+			in:   `<p>Intro.</p><h3>First section</h3><p>Body.</p><h4>Detail</h4>`,
+			want: []string{"## First section", "### Detail"},
+		},
+		{
+			name: "min h4 shifts to h2",
+			in:   `<h4>Deep start</h4><p>text</p>`,
+			want: []string{"## Deep start"},
+		},
+		{
+			name: "min h1 unchanged legacy",
+			in:   `<h1>Title in body</h1><h3>Section</h3>`,
+			want: []string{"## Title in body", "### Section"},
+		},
+		{
+			name: "no headings",
+			in:   `<p>no headings here</p>`,
+			want: []string{},
+		},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got := headingLines(htmlToMarkdown(c.in))
+			if len(got) != len(c.want) {
+				t.Fatalf("heading lines mismatch:\nwant %v\n got %v\nfull output:\n%s", c.want, got, htmlToMarkdown(c.in))
+			}
+			for i, w := range c.want {
+				if got[i] != w {
+					t.Errorf("heading %d: want %q, got %q", i, w, got[i])
+				}
+			}
+		})
 	}
 }
