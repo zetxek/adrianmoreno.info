@@ -1,7 +1,7 @@
 baseURL = "https://www.adrianmoreno.info/"
 locale = "en"
 DefaultContentLanguage = "en"
-title = "Adrián Moreno Peña | VP of Technology @ Worksome ⸱ Product & Engineering Leader (Copenhagen)"
+title = "Adrián Moreno Peña | SVP Product & Engineering @ Worksome (Copenhagen)"
 
 _merge = "deep"
 
@@ -63,7 +63,7 @@ target = "static/js/purify.min.js"
 
 [params]
 
-description = "VP of Technology at Worksome, leading Product, Engineering, and Design. Nearly two decades across Spain, the Netherlands, and Denmark — IC, founder, CTO, VP. I help companies align business strategy, product strategy, and engineering execution: scaling teams, sharpening GTM, and keeping technology sustainable as the business grows."
+description = "SVP Product & Engineering at Worksome, leading Product, Engineering, and Design. Nearly two decades across Spain, the Netherlands, and Denmark — IC, founder, CTO, SVP. I help companies align business strategy, product strategy, and engineering execution: scaling teams, sharpening GTM, and keeping technology sustainable as the business grows."
 images = ['/img/og-preview.jpg']
 
 # Header logo text - kept short/distinct from the long SEO `title` above.

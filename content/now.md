@@ -1,13 +1,13 @@
 ---
 title: "Now"
 type: "blog"
-date: 2026-10-13
-lastmod: 2026-10-13
+date: 2026-12-12
+lastmod: 2026-12-12
 ---
 
 ## What I'm up to now
 
-*Last updated: October 2026*
+*Last updated: December 2026*
 
 ## Open to
 
@@ -19,9 +19,9 @@ Not actively looking for a new role, but open to:
 
 ## Work
 
-I'm **VP of Technology at [Worksome](https://www.worksome.com/)** in Copenhagen, leading Product, Engineering & Design. We're building a Freelance Management System and marketplace that helps companies find, hire, and manage freelance talent compliantly and at scale.
+I'm **SVP Product & Engineering at [Worksome](https://www.worksome.com/)** in Copenhagen, leading Product, Engineering & Design. We're building a Freelance Management System and marketplace that helps companies find, hire, and manage freelance talent compliantly and at scale.
 
-I'm driving adoption of **gen-AI tools and processes** across the engineering organization — from code generation and AI-assisted data analysis to agentic coding for DevOps automation.
+I'm driving adoption of **gen-AI tools and processes** beyond Product & Engineering, across the whole company — from code generation and AI-assisted data analysis to agentic coding for DevOps automation.
 
 ## Writing & Thinking
 
