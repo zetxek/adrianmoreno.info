@@ -1,7 +1,7 @@
 +++
 title = "Didactic transparency"
 date = "2024-06-22T10:12:21Z"
-draft = false
+draft = true
 tags = ["linkedin", "imported", "article"]
 categories = ["Human Systems"]
 layout = "blog"

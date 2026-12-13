@@ -8,40 +8,40 @@
   <body>
     {{ partial "header.html" . }}
 
+    <main>
     <section
       id="books"
       class="content-list section section--border-bottom rad-animation-group"
       aria-labelledby="public-speaking-title"
-      >
+    >
 
       <div id="main-content" tabindex="-1" class="container">
-
-      <h1 id="public-speaking-title" class="mb-3">{{ .Title }}</h1>
-
-      <p class="lead">
-      🎤 From time to time I give presentations, talks or participate in podcasts about the topics that I am passionate about. 
-      <br/>
-      I have not collected these collaborations consistently in one place - so this is a selection of some of the public speaking or public appearances that I have done over time.
-      <br/>
-      If you would like to have me participating in your talk, podcast or any other format, <a href="/index.html#contact">drop me a line</a>!
-    </p>
+        <header class="mb-4">
+          <h1 id="public-speaking-title" class="mb-3">{{ .Title | default "Public speaking" }}</h1>
+          <p class="lead">
+            🎤 From time to time I give talks, join panels, or appear on podcasts about engineering leadership, incident response, and distributed teams.
+            <br/>
+            This is a selection of appearances I've collected over time. If you'd like me to join your event, podcast, or talk, <a href="/#contact">drop me a line</a>!
+          </p>
+        </header>
 
                <div class="row">
-                <ul class="row col-12 book-category-content">
+                <ul class="row col-12 list-unstyled book-category-content">
                   {{/* Workaround: Hugo v0.155+ treats _index.md as kind=term, so .Pages is empty.
                        Fall back to .Site.RegularPages filtered by section. */}}
                   {{ $pages := .Pages }}
                   {{ if eq (len $pages) 0 }}
                     {{ $pages = where .Site.RegularPages "Section" "public-speaking" }}
                   {{ end }}
-                  {{ range $pages }}
+                  {{ range $pages.ByDate.Reverse }}
                     {{ .Render "summary"}}
                   {{ end }}
                   </ul>
               </div>
-  
+
         </div>
     </section>
+    </main>
 
     {{ partial "footer.html" . }} {{ partial "base-foot.html" . }}
   </body>

@@ -4,6 +4,7 @@
 vendor/*/
 wercker
 .wercker
+.DS_Store
 .DS_STORE
 node_modules/
 .vercel
@@ -28,6 +29,9 @@ import_linkedin_posts
 _vendor/*
 scripts/*zip/*/*
 scripts/*.zip/*
+scripts/*.zip
+scripts/*.zip.zip
+scripts/*LinkedInDataExport*
 .linkedin-browser-profile/
 
 # Git worktrees

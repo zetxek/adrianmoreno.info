@@ -19,7 +19,7 @@ companyUrl: "https://bahiasoftware.es/"
 
 My career started in a local software consultancy company, based in Santiago de Compostela. With the main customers being large public entities and some Galician large companies, the experience was very useful to know the best practices of working in regulated environments, with strict contractual agreements.
 
-I took part in many J2EE-based projects, helping in early phases on analysis with R&D proposals, and participated in its design and development, specially in early stages of the projects. I helped also open a new line of business for the company, with the development of content management systems, based on Drupal.
+I took part in many J2EE-based projects, helping in early phases on analysis with R&D proposals, and participated in its design and development, especially in early stages of the projects. I helped also open a new line of business for the company, with the development of content management systems, based on Drupal.
 
 Helped with some internal projects developed to be reused as applications framework and implemented many technologies to improve the productivity of the software development processes (such as modernizing the version control system, from CVS to Mercurial).
 

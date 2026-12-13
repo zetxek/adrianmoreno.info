@@ -1,6 +1,6 @@
 +++
 title = ""
-type = []
+format = []
 link = ""
 image = ""
 featured = false

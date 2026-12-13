@@ -1,5 +1,6 @@
 +++
 title = "The SaaSpocalypse That Never Came: A Build vs Buy Test in Disguise"
+description = "AI didn't kill SaaS — it moved 'build vs buy' out of engineering and onto the COO's desk. What that shift means for engineering and product teams."
 slug = "the-saaspocalypse-that-never-came"
 date = "2026-08-22T10:00:00+02:00"
 draft = false

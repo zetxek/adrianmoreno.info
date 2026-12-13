@@ -31,13 +31,21 @@
             {{ end }}
           </div>
           {{ end }}
-          {{ with .GetTerms "topics" }}
-          <ul id="topics">
+          {{ with .GetTerms "categories" }}
+          <ul id="topics" aria-label="Categories">
             {{ range . }}
             <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
             {{ end }}
           </ul>
-          {{ end }} {{ with .GetTerms "tags" }}
+          {{ end }}
+          {{ $plumbingTags := slice "article" "share" "linkedin" "imported" }}
+          {{ $visibleTags := slice }}
+          {{ range (.GetTerms "tags") }}
+            {{ if not (in $plumbingTags (lower .LinkTitle)) }}
+              {{ $visibleTags = $visibleTags | append . }}
+            {{ end }}
+          {{ end }}
+          {{ with $visibleTags }}
           <ul class="tags">
             {{ range . }}
             <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
@@ -59,9 +67,9 @@
           <figure class="featured-image">
             {{ with $imgRes }}
               {{ $imgConverted := .Resize "1200x webp q85 Lanczos" }}
-              <img src="{{ $imgConverted.RelPermalink }}" alt="{{ $.Title }}" class="img-fluid rounded mb-3" loading="lazy">
+              <img src="{{ $imgConverted.RelPermalink }}" alt="{{ $.Title }}" class="img-fluid rounded mb-3" loading="eager" fetchpriority="high">
             {{ else }}
-              <img src="{{ $img }}" alt="{{ $.Title }}" class="img-fluid rounded mb-3" loading="lazy">
+              <img src="{{ $img }}" alt="{{ $.Title }}" class="img-fluid rounded mb-3" loading="eager" fetchpriority="high">
             {{ end }}
           </figure>
         {{ else }}
@@ -108,21 +116,37 @@
     {{ partial "related-posts.html" . }}
 
     {{/* Page navigation, so a named <nav> rather than an <aside> (which axe flags as
-     a complementary landmark nested inside <article>). Mirrors theme PR #692,
-     which the theme's own single.html now does — this site overrides that
-     template, so the fix has to be mirrored here or it never reaches the site. */}}
-     <nav class="content-browser light-border-top" aria-label="{{ i18n "continue_reading" }}">
-     {{ i18n "continue_reading" }}
-     <div>
-     {{ with .PrevInSection }}
-     <a class="previous" href="{{ .RelPermalink }}">↩ {{ .LinkTitle }}</a>
-     {{ end }}
-     ■
-     {{ with .NextInSection }}
-     <a class="next" href="{{ .RelPermalink }}"> {{ .LinkTitle }} ↪</a>
-     {{ end }}
-     </div>
-     </nav>
+         a complementary landmark nested inside <article>). Scope prev/next to the same
+         stream so long-form articles never jump into noindex LinkedIn shares. */}}
+    {{- $stream := where (where .Site.RegularPages "Section" "blog") "Draft" false -}}
+    {{- if in .Params.tags "article" -}}
+      {{- $stream = where $stream "Params.tags" "intersect" (slice "article") -}}
+    {{- else if in .Params.tags "share" -}}
+      {{- $stream = where $stream "Params.tags" "intersect" (slice "share") -}}
+    {{- end -}}
+    {{- $stream = $stream.ByDate -}}
+    {{- $prevPost := false -}}
+    {{- $nextPost := false -}}
+    {{- range $i, $p := $stream -}}
+      {{- if eq $p.RelPermalink $.RelPermalink -}}
+        {{- if gt $i 0 }}{{ $prevPost = index $stream (sub $i 1) }}{{ end -}}
+        {{- if lt (add $i 1) (len $stream) }}{{ $nextPost = index $stream (add $i 1) }}{{ end -}}
+      {{- end -}}
+    {{- end -}}
+    {{ if or $prevPost $nextPost }}
+    <nav class="content-browser light-border-top" aria-label="{{ i18n "continue_reading" }}">
+      {{ i18n "continue_reading" }}
+      <div>
+        {{ with $prevPost }}
+        <a class="previous" href="{{ .RelPermalink }}">↩ {{ .LinkTitle }}</a>
+        {{ end }}
+        {{ if and $prevPost $nextPost }}■{{ end }}
+        {{ with $nextPost }}
+        <a class="next" href="{{ .RelPermalink }}"> {{ .LinkTitle }} ↪</a>
+        {{ end }}
+      </div>
+    </nav>
+    {{ end }}
 
     {{ partial "comments.html" . }}
   </article>

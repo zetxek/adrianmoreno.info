@@ -2,7 +2,7 @@
 
 # adrianmoreno.info #
 
-This repository holds the information, structure and design in [www.adrianmoreno.info](http://www.adrianmoreno.info). This is a playground where I experiment with some technologies, try to optimize the website with Google Page Speed Insights, or test some gulp scripts. 
+This repository holds the information, structure and design for [www.adrianmoreno.info](https://www.adrianmoreno.info). This is a playground where I experiment with web technologies, performance optimization, and Hugo workflows. 
 
 It's a good excuse to overengineer a CV-website, isn't it? ;-)
 
@@ -24,7 +24,7 @@ After that, the commands from [Hugo CLI](https://gohugo.io/getting-started/usage
 
 ### Deployment
 
-The code in this repo is later processed with [Github Actions](https://github.com/zetxek/adrianmoreno.info/actions) - which will generate the HTML with Hugo, process the CSS, images and JS with Gulp, and export the contents to [Vercel](https://vercel.com).
+The code in this repo is built with [GitHub Actions](https://github.com/zetxek/adrianmoreno.info/actions) and deployed to [Vercel](https://vercel.com), where Hugo builds the site and PostCSS/PurgeCSS optimizes the styles.
 
 As simple as it gets!
 To customize which branches get to be built by Vercel, the build command and ignore step are customized. This allows me to still keep the generated content in the `gh-pages` branch, and have that branch ignored by Vercel deployments.

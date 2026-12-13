@@ -1,6 +1,6 @@
 ---
 title: "Building trust through incident communication with Adrián Moreno, VP of Engineering at SumUp"
-type: []
+format: []
 date: 2024-03-25
 length: 35min
 image: ""

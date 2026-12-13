@@ -1,5 +1,6 @@
 +++
 title = "Be a Shepherd, Not a Fence: Why We Need to Stop Gatekeeping \"Vibe Coders\""
+description = "Why gatekeeping 'vibe coders' repeats every past abstraction backlash — and how engineering leaders can guide AI builders safely instead."
 slug = "be-a-shepherd-not-a-fence-stop-gatekeeping-vibe-coders"
 date = "2026-03-23T21:00:00+01:00"
 draft = false

@@ -1,6 +1,6 @@
 ---
 title: "Native Advertising"
-type: []
+format: []
 date: 2016-04-04
 image: ""
 link: https://www.slideshare.net/zetxek/pocket-media-mobile-marketing-meetup-native-ads

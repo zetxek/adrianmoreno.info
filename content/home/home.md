@@ -15,14 +15,13 @@ draft = false
     imgScale="0.5" >}}
 
     {{< platform-links >}}
-        {{< link icon="square-facebook" url="https://facebook.com/zetxek" >}}
-        {{< link icon="square-twitter" url="https://twitter.com/zetxek" >}}
         {{< link icon="linkedin" url="https://www.linkedin.com/in/adrianmoreno/" >}}
         {{< link icon="square-github" url="https://github.com/zetxek" >}}
-        {{< link icon="x-twitter" url="https://twitter.com/zetxek" >}}
-        {{< link icon="instagram" url="https://www.instagram.com/zetxek/" >}}
         {{< link icon="bluesky" url="https://bsky.app/profile/zetxek.bsky.social" >}}
+        {{< link icon="x-twitter" url="https://twitter.com/zetxek" >}}
         {{< link icon="threads" url="https://www.threads.net/@zetxek" >}}
+        {{< link icon="instagram" url="https://www.instagram.com/zetxek/" >}}
+        {{< link icon="square-facebook" url="https://facebook.com/zetxek" >}}
     {{< /platform-links >}}
 
 {{< /showcase-section >}}
@@ -78,7 +77,7 @@ title=""
 intro_title="Experience"
 intro_description="Product, Engineering, and Design leadership across SaaS, fintech, e-commerce, and mobile - scaling tech strategy, teams, and GTM execution from early-stage startups to global scale-ups."
 button1_url="https://linkedin.com/in/adrianmoreno"
-button1_text="See in LinkedIn"
+button1_text="View on LinkedIn"
 button1_icon="icon-linkedin"
 button2_url="/cv/cv-adrian-moreno.pdf"
 button2_text="Download CV"

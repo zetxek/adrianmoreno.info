@@ -1,13 +1,14 @@
 ---
-title: "Blog"
+title: "Articles"
 url: blog
 layout: "blog"
+description: "Long-form essays on engineering economics, AI in real teams, and the human systems that make software delivery work."
 cascade:
   - target:
       kind: page
     outputs: ["HTML", "email"]
 ---
 
-A running notebook of short reflections, links, and longer essays about engineering leadership, product, and work culture. Some posts are [imported from LinkedIn](https://www.linkedin.com/in/adrianmoreno/), and kept here as a personal archive.
+Long-form writing on **[engineering economics](/categories/engineering-economics/)**, **[AI-era leadership](/categories/ai-era-leadership/)**, and the **[human systems](/categories/human-systems/)** that make software delivery work.
 
-If you are new here, start with the latest post or browse the archive by topic.
+Want new essays by email? [Subscribe to the newsletter](/newsletter/) or follow via [RSS](/blog/index.xml). Shorter notes imported from LinkedIn live in the [archive](/archive/).
