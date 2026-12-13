@@ -1,26 +1,14 @@
 +++
 title = "Last Friday Night (T.G.I.F.)"
+description = "What a great Friday in a cross-functional agile team looks like: sprint demos with clients, shipping together, and building real team energy."
 date = "2018-06-16T13:04:00Z"
 draft = false
 tags = ["linkedin", "imported", "article"]
 layout = "blog"
+originalURL = "https://www.linkedin.com/pulse/last-friday-night-tgif-adri%C3%A1n-moreno-pe%C3%B1a"
 originalDate = "June 16, 2018"
 contentHash = "5c3f42d348ffe88067e39862b9937fbaa3744b848bdc1f248c6a8f45809f62fb"
 +++
-
-
-
-
-
-
-
-
-
-
-![](https://media.licdn.com/mediaC4E12AQHHlCymB1TMtA)
-
-## [Last Friday Night (T.G.I.F.)](https://www.linkedin.com/pulse/last-friday-night-tgif-adri%C3%A1n-moreno-pe%C3%B1a)
-
 
   So, how are Fridays at your company? I believe that at Emakina.NL we know how to make the best of them! #onedayatwork #lastfriday #fridayatemakina. I've written this article on the Saturday morning, because it seemed unreal how much fun I had at the office - not only with my workmates, but with clients, friends and visitors. I want to capture that day to revisit it any moment :-)
 
@@ -34,8 +22,6 @@ contentHash = "5c3f42d348ffe88067e39862b9937fbaa3744b848bdc1f248c6a8f45809f62fb"
 
 
 
-   ![](https://media.licdn.com/dms/image/v2/C4E12AQGRz7s3p0jn-g/article-inline_image-shrink_1500_2232/article-inline_image-shrink_1500_2232/0/1529154619390?e=1762387200&v=beta&t=oVa2hqQNJ0n4dweNxEVM7CVozjDMrAIB_7DfTwhN3rs)
-
 
 
 
@@ -44,8 +30,6 @@ contentHash = "5c3f42d348ffe88067e39862b9937fbaa3744b848bdc1f248c6a8f45809f62fb"
 
 
 
-
-   ![](https://media.licdn.com/dms/image/v2/C4E12AQGeC6uxBV8K8w/article-inline_image-shrink_1500_2232/article-inline_image-shrink_1500_2232/0/1529154414355?e=1762387200&v=beta&t=SnQP6VUeGPrbhcGmCNjO8deDQe9BR0ukDs1xvbHIKFA)
 
 
   Over? Oh no! As we have a quite some international crew, we had dinner (pizzas, on the company!) with some drinks (did I mention we have our own tap beer!), and watched together the World Cup match of Portugal vs Spain (what a match, 3-3!).

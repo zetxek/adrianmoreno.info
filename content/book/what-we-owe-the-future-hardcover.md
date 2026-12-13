@@ -1,5 +1,5 @@
 ---
-title: "What We Owe the Future Hardcover"
+title: "What We Owe the Future"
 book_authors: ["William MacAskill"]
 book_categories: ["Society, world and future"]
 year: 2022

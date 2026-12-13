@@ -16,9 +16,9 @@ companyUrl: "https://www.zadiasoftware.com/"
 
 ### Co-founder and technical lead
 
-At Zadia I co-Founded and bootstrapped a software development studio. From its origin as a part time job, to leading and coordinating a team of 5 engineers on the technical side.
+At Zadia I co-founded and bootstrapped a software development studio. From its origin as a part time job, to leading and coordinating a team of 5 engineers on the technical side.
 
-Revenue-wise, we were doubling the revenue every year, helping make the company sustainable ant have a self-sustained growth.
+Revenue-wise, we were doubling the revenue every year, helping make the company sustainable and achieve self-sustained growth.
 
 The company provided software development services and advice to a range of companies, from small ones looking to digitalize their business or improve their online presence, to larger enterprise-level projects, where we would oversee the integration of multiple services, and complement the existing teams.
 

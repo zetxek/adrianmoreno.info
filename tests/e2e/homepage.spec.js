@@ -9,7 +9,7 @@ test.describe('Homepage', () => {
     expect(response.status()).toBeLessThan(400);
 
     // Check page title matches expected
-    await expect(page).toHaveTitle('Adrián Moreno Peña | SVP Product & Engineering @ Worksome (Copenhagen)');
+    await expect(page).toHaveTitle('Adrián Moreno Peña | Engineering & Product Leader (Copenhagen)');
 
     // Verify key sections are present
     await expect(page.locator('#about')).toBeVisible();
@@ -22,7 +22,7 @@ test.describe('Homepage', () => {
 
     // Verify social links are present
     const socialLinks = page.locator('.platform-links a');
-    await expect(socialLinks).toHaveCount(8); // Based on homepage.yml config
+    await expect(socialLinks).toHaveCount(7); // LinkedIn, GitHub, Bluesky, X, Threads, Instagram, Facebook
 
     // Take a screenshot for visual reference
     await page.screenshot({ path: 'test-results/homepage.png' });

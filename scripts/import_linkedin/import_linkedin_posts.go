@@ -36,9 +36,10 @@ type LinkedInPost struct {
 	Title          string
 	ImageURLs      []string // URLs from Rich_Media.csv
 	LocalImages    []string // Local file paths after download
-	ContentHash    string   // SHA256 hash for duplicate detection
-	IsReshare      bool     // True if this is a reshare of another LinkedIn post
-	ResharedPostURL string  // URL of the original LinkedIn post being reshared (extracted via browser)
+	ContentHash     string   // SHA256 hash for duplicate detection
+	IsReshare       bool     // True if this is a reshare of another LinkedIn post
+	ResharedPostURL string   // URL of the original LinkedIn post being reshared (extracted via browser)
+	IsDraft         bool     // True for unpublished LinkedIn drafts
 }
 
 type RichMediaEntry struct {
@@ -226,6 +227,9 @@ func main() {
 				}
 				posts[i].LocalImages = append(posts[i].LocalImages, localPath)
 			}
+		}
+		if posts[i].ContentType == "article" {
+			localizeArticleImages(&posts[i], imagesPath)
 		}
 	}
 
@@ -900,11 +904,18 @@ func processArticleFile(filePath string) (*LinkedInPost, error) {
 	if len(titleMatch) < 2 {
 		return nil, fmt.Errorf("Could not find title in HTML")
 	}
-	title := strings.TrimSpace(titleMatch[1])
+	title := strings.TrimSpace(strings.ReplaceAll(titleMatch[1], "\u200b", ""))
 
 	// Escape quotes and backslashes for TOML frontmatter
 	title = strings.ReplaceAll(title, `\`, `\\`)
 	title = strings.ReplaceAll(title, `"`, `\"`)
+
+	// Detect whether this article was actually published on LinkedIn or is an
+	// unpublished draft (draft exports lack "Published on" metadata and use a
+	// timestamp-prefixed filename like "2024-06-22 10:12:21.0-Title.html").
+	publishedRegex := regexp.MustCompile(`Published on (\d{4}-\d{2}-\d{2} \d{2}:\d{2})`)
+	publishedMatch := publishedRegex.FindStringSubmatch(htmlContent)
+	isDraft := len(publishedMatch) < 2 && !strings.Contains(htmlContent, `class="published"`)
 
 	// Try to extract date from filename first (format: 2024-06-22 10:12:21.0-Title.html)
 	var parsedDate time.Time
@@ -919,25 +930,19 @@ func processArticleFile(filePath string) (*LinkedInPost, error) {
 		}
 	}
 
-	// If no date from filename, try to extract from HTML content
+	// Prefer "Published on" date when present; fall back to "Created on"
+	if parsedDate.IsZero() && len(publishedMatch) >= 2 {
+		parsedDate, err = time.Parse("2006-01-02 15:04", publishedMatch[1])
+		if err != nil {
+			parsedDate = time.Time{}
+		}
+	}
+
 	if parsedDate.IsZero() {
-		// Look for "Created on YYYY-MM-DD HH:MM" pattern in HTML
 		createdRegex := regexp.MustCompile(`Created on (\d{4}-\d{2}-\d{2} \d{2}:\d{2})`)
 		createdMatch := createdRegex.FindStringSubmatch(htmlContent)
 		if len(createdMatch) >= 2 {
 			parsedDate, err = time.Parse("2006-01-02 15:04", createdMatch[1])
-			if err != nil {
-				parsedDate = time.Time{}
-			}
-		}
-	}
-
-	// If still no date, try "Published on" pattern
-	if parsedDate.IsZero() {
-		publishedRegex := regexp.MustCompile(`Published on (\d{4}-\d{2}-\d{2} \d{2}:\d{2})`)
-		publishedMatch := publishedRegex.FindStringSubmatch(htmlContent)
-		if len(publishedMatch) >= 2 {
-			parsedDate, err = time.Parse("2006-01-02 15:04", publishedMatch[1])
 			if err != nil {
 				parsedDate = time.Time{}
 			}
@@ -957,15 +962,25 @@ func processArticleFile(filePath string) (*LinkedInPost, error) {
 
 	bodyContent := bodyMatch[1]
 
+	// Extract the Pulse canonical URL from the article's leading <h1><a href="...">
+	// and strip that duplicate title heading (Hugo already renders frontmatter title as <h1>).
+	originalURL := ""
+	pulseH1Regex := regexp.MustCompile(`(?s)<h1[^>]*>\s*<a[^>]*\shref=["'](https://www\.linkedin\.com/pulse/[^"']+)["'][^>]*>.*?</a>\s*</h1>`)
+	if pulseMatch := pulseH1Regex.FindStringSubmatch(bodyContent); len(pulseMatch) >= 2 {
+		originalURL = pulseMatch[1]
+		bodyContent = pulseH1Regex.ReplaceAllString(bodyContent, "")
+	}
+
 	// Convert HTML to markdown-like content
 	markdownContent := htmlToMarkdown(bodyContent)
 
 	return &LinkedInPost{
 		Date:        parsedDate,
 		Content:     markdownContent,
-		URL:         "", // Articles don't have direct LinkedIn URLs in export
+		URL:         originalURL,
 		ContentType: "article",
 		Title:       title,
+		IsDraft:     isDraft,
 	}, nil
 }
 
@@ -1000,9 +1015,10 @@ func cleanShareContent(content string) string {
 	}
 	content = strings.Join(cleanedLines, "\n")
 
-	// Step 5: Remove control characters EXCEPT newlines and tabs
+	// Step 5: Remove control characters EXCEPT newlines and tabs, and zero-width spaces
 	content = regexp.MustCompile(`[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]`).ReplaceAllString(content, "")
 	content = strings.ReplaceAll(content, "\uFFFD", "")
+	content = strings.ReplaceAll(content, "\u200b", "")
 
 	// Step 6: Normalize paragraph breaks (collapse 3+ newlines to 2)
 	content = regexp.MustCompile(`\n{3,}`).ReplaceAllString(content, "\n\n")
@@ -1044,6 +1060,11 @@ func htmlToMarkdown(html string) string {
 	content = regexp.MustCompile(`(?s)<p[^>]*class="created"[^>]*>.*?</p>`).ReplaceAllString(content, "")
 	content = regexp.MustCompile(`(?s)<p[^>]*class="published"[^>]*>.*?</p>`).ReplaceAllString(content, "")
 
+	// Strip broken LinkedIn cover image tags that export malformed URLs like
+	// https://media.licdn.com/mediaD4D... (missing slash & DMS path; always 404).
+	malformedImgRegex := regexp.MustCompile(`<img[^>]*\ssrc=["']https?://media\.licdn\.com/media[^/"']+["'][^>]*/?>`)
+	content = malformedImgRegex.ReplaceAllString(content, "")
+
 	// Convert images BEFORE removing other tags
 	// Handle both single-tag <img> and self-closing <img />
 	imgRegex := regexp.MustCompile(`<img[^>]*\ssrc=["']([^"']+)["'][^>]*\salt=["']([^"']*)["'][^>]*/?>`)
@@ -1054,6 +1075,10 @@ func htmlToMarkdown(html string) string {
 	// Handle images with only src (no alt)
 	imgRegex3 := regexp.MustCompile(`<img[^>]*\ssrc=["']([^"']+)["'][^>]*/?>`)
 	content = imgRegex3.ReplaceAllString(content, "![]($1)")
+
+	// Unwrap broken LinkedIn @mention links (export emits feed/?nis=true# instead of profile URLs)
+	deadMentionRegex := regexp.MustCompile(`<a[^>]*\shref=["'](?:https?://(?:www\.)?linkedin\.com/feed/\?nis=true#?|#)["'][^>]*>(.*?)</a>`)
+	content = deadMentionRegex.ReplaceAllString(content, "$1")
 
 	// Convert links: <a href="url">text</a> -> [text](url)
 	// Handle links with various attributes (target, class, etc.)
@@ -1205,12 +1230,43 @@ func htmlToMarkdown(html string) string {
 	content = strings.ReplaceAll(content, "&#39;", "'")
 	content = strings.ReplaceAll(content, "&nbsp;", " ")
 
+	// Strip invisible zero-width spaces carried over from LinkedIn editor
+	content = strings.ReplaceAll(content, "\u200b", "")
+
 	// Clean up excessive whitespace
 	content = regexp.MustCompile(`\n{3,}`).ReplaceAllString(content, "\n\n")
 	content = regexp.MustCompile(`[ \t]+\n`).ReplaceAllString(content, "\n")
 	content = strings.TrimSpace(content)
 
 	return content
+}
+
+// localizeArticleImages downloads inline media.licdn.com images referenced in
+// article markdown into imagesDir so they survive LinkedIn's signed-URL expiry.
+// Any malformed or unreachable media.licdn.com image is stripped so dead images
+// are never published.
+func localizeArticleImages(post *LinkedInPost, imagesPath string) {
+	imgRe := regexp.MustCompile(`!\[([^\]]*)\]\((https?://media\.licdn\.com/[^)\s]+)\)`)
+	slug := createSlug(post.Title)
+	dateStr := post.Date.Format("2006-01-02")
+	imgIdx := len(post.LocalImages)
+
+	post.Content = imgRe.ReplaceAllStringFunc(post.Content, func(match string) string {
+		sub := imgRe.FindStringSubmatch(match)
+		if len(sub) < 3 {
+			return ""
+		}
+		alt, imgURL := sub[1], sub[2]
+		localPath, err := downloadImage(imgURL, imagesPath, dateStr, slug, imgIdx)
+		if err != nil {
+			fmt.Printf("Warning: Stripping unreachable LinkedIn image for '%s' (%v)\n", post.Title, err)
+			return ""
+		}
+		imgIdx++
+		post.LocalImages = append(post.LocalImages, localPath)
+		return fmt.Sprintf("![%s](%s)", alt, localPath)
+	})
+	post.Content = regexp.MustCompile(`\n{3,}`).ReplaceAllString(strings.TrimSpace(post.Content), "\n\n")
 }
 
 func createTitle(content string) string {
@@ -1478,8 +1534,8 @@ func updateHugoPost(projectRoot string, post LinkedInPost, existingFilePath stri
 }
 
 func buildFrontmatter(post LinkedInPost, oldFrontmatter string, mode string) string {
-	// Parse old frontmatter to preserve some fields
-	preserveFields := []string{"categories", "layout"}
+	// Parse old frontmatter to preserve editorial fields across updates
+	preserveFields := []string{"categories", "layout", "description", "originalURL"}
 	preserved := make(map[string]string)
 
 	for _, field := range preserveFields {
@@ -1492,15 +1548,20 @@ func buildFrontmatter(post LinkedInPost, oldFrontmatter string, mode string) str
 	// Build new frontmatter
 	var parts []string
 	parts = append(parts, fmt.Sprintf(`title = "%s"`, post.Title))
+	if description, ok := preserved["description"]; ok {
+		parts = append(parts, fmt.Sprintf(`description = %s`, description))
+	}
 	parts = append(parts, fmt.Sprintf(`date = "%s"`, post.Date.Format(time.RFC3339)))
-	parts = append(parts, `draft = false`)
+	draftVal := post.IsDraft
+	if !draftVal && regexp.MustCompile(`(?m)^draft\s*=\s*true\s*$`).MatchString(oldFrontmatter) {
+		draftVal = true
+	}
+	parts = append(parts, fmt.Sprintf(`draft = %t`, draftVal))
 	parts = append(parts, fmt.Sprintf(`tags = ["linkedin", "imported", "%s"]`, post.ContentType))
 
-	// Preserve categories or use default
+	// Preserve existing editorial categories; never inject a catch-all category on new imports.
 	if categories, ok := preserved["categories"]; ok {
 		parts = append(parts, fmt.Sprintf(`categories = %s`, categories))
-	} else {
-		parts = append(parts, `categories = ["Professional"]`)
 	}
 
 	// Preserve layout or use default
@@ -1512,6 +1573,8 @@ func buildFrontmatter(post LinkedInPost, oldFrontmatter string, mode string) str
 
 	if post.URL != "" {
 		parts = append(parts, fmt.Sprintf(`originalURL = "%s"`, post.URL))
+	} else if originalURL, ok := preserved["originalURL"]; ok {
+		parts = append(parts, fmt.Sprintf(`originalURL = %s`, originalURL))
 	}
 	
 	// Add shared/reshared URL information

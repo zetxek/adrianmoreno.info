@@ -100,7 +100,7 @@ Things that are on us, not Resend:
 
 - [ ] Download the executed DPA from the Resend dashboard and commit it here as
       `resend-dpa-2025-12-31.pdf` (requires account login — cannot be automated).
-- [ ] Publish a privacy notice at `/privacy/` disclosing the collection, the US
+- [x] Publish a privacy notice at `/privacy/` disclosing the collection, the US
       transfer, and the retention period, and link it from the subscribe form.
 - [x] Implement double opt-in so consent is affirmative and demonstrable.
 - [x] Record a consent timestamp (`confirmed_at`) against each contact.

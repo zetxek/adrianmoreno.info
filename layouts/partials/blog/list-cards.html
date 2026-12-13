@@ -5,17 +5,12 @@
   {{ $allPosts = where (where .Site.RegularPages "Section" "blog") "Draft" false }}
 {{ end }}
 {{ $articles := where $allPosts "Params.tags" "intersect" (slice "article") }}
+{{ $articles = sort $articles "Date" "desc" }}
 {{ $shares := where $allPosts "Params.tags" "intersect" (slice "share") }}
-{{ $latestPosts := first 1 (sort $allPosts "Date" "desc") }}
-{{ $earliestPosts := first 1 (sort $allPosts "Date" "asc") }}
-{{ $topicsTaxonomy := .Site.Taxonomies.topics }}
-{{ if not $topicsTaxonomy }}
-  {{ $topicsTaxonomy = .Site.Taxonomies.tags }}
-{{ end }}
-{{ $topicsPage := .Site.GetPage "topics" }}
-{{ if not $topicsPage }}
-  {{ $topicsPage = .Site.GetPage "tags" }}
-{{ end }}
+{{ $latestArticle := first 1 $articles }}
+{{ $earliestArticle := first 1 (sort $articles "Date" "asc") }}
+{{ $categories := .Site.Taxonomies.categories }}
+{{ $plumbingTags := slice "article" "share" "linkedin" "imported" }}
 <section id="main-content" tabindex="-1" class="blog blog-list section section--border-bottom rad-animation-group flex-grow-1" aria-labelledby="blog-list-title">
   <div class="container">
     <header class="blog-intro mb-5">
@@ -33,43 +28,45 @@
             <div class="card-body">
               <div class="row g-3">
                 <div class="col-6">
-                  <h3 class="text-muted small mb-1">{{ i18n "blog_stats_posts" }}</h3>
-                  <div class="h4 mb-0">{{ len $allPosts }}</div>
+                  <div class="text-muted small mb-1">{{ i18n "blog_stats_posts" }}</div>
+                  <div class="h4 mb-0">{{ len $articles }}</div>
                 </div>
                 <div class="col-6">
-                  <h3 class="text-muted small mb-1">{{ i18n "blog_stats_last_updated" }}</h3>
-                  {{ with $latestPosts }}
+                  <div class="text-muted small mb-1">{{ i18n "blog_stats_last_updated" }}</div>
+                  {{ with $latestArticle }}
                     <div class="h4 mb-0">{{ (index . 0).Date.Format "Jan 2, 2006" }}</div>
                   {{ end }}
                 </div>
                 <div class="col-6">
-                  <h3 class="text-muted small mb-1">{{ i18n "blog_stats_first_post" }}</h3>
-                  {{ with $earliestPosts }}
+                  <div class="text-muted small mb-1">{{ i18n "blog_stats_first_post" }}</div>
+                  {{ with $earliestArticle }}
                     <div class="h6 mb-0">{{ (index . 0).Date.Format "Jan 2, 2006" }}</div>
                   {{ end }}
                 </div>
                 <div class="col-6">
-                  <h3 class="text-muted small mb-1">{{ i18n "blog_stats_topics" }}</h3>
-                  {{ with $topicsTaxonomy }}
+                  <div class="text-muted small mb-1">{{ i18n "blog_stats_topics" }}</div>
+                  {{ with $categories }}
                     <div class="h6 mb-0">{{ len . }}</div>
                   {{ else }}
                     <div class="h6 mb-0">0</div>
                   {{ end }}
                 </div>
               </div>
-              {{ with $latestPosts }}
+              {{ with $latestArticle }}
                 {{ $latest := index . 0 }}
                 <div class="mt-4">
-                  <h3 class="text-muted small mb-1">{{ i18n "blog_stats_latest_post" }}</h3>
+                  <div class="text-muted small mb-1">{{ i18n "blog_stats_latest_post" }}</div>
                   <a class="fw-semibold text-decoration-none" href="{{ $latest.RelPermalink }}">{{ $latest.LinkTitle }}</a>
                 </div>
               {{ end }}
-              {{ with $topicsPage }}
-                <div class="mt-3">
-                  <a class="blog-topics-cta" href="{{ .RelPermalink }}">
-                    <span>Browse {{ .Title }}</span>
-                    <span class="blog-topics-cta-icon" aria-hidden="true">&rarr;</span>
-                  </a>
+              {{ with $categories }}
+                <div class="mt-3 d-flex flex-wrap gap-2">
+                  {{ range .ByCount }}
+                    <a class="blog-topics-cta small" href="{{ .Page.RelPermalink }}">
+                      <span>{{ .Page.Title }}</span>
+                      <span class="blog-topics-cta-icon" aria-hidden="true">{{ .Count }}</span>
+                    </a>
+                  {{ end }}
                 </div>
               {{ end }}
             </div>
@@ -78,13 +75,6 @@
       </div>
     </header>
 
-    <!-- Filter tabs -->
-    <style>
-      #blogFilter button{background:none;border:1px solid var(--bs-border-color,#dee2e6);border-radius:0.375rem;padding:0.5rem 1rem;cursor:pointer;color:var(--bs-body-color,#212529);font-weight:500;font-size:0.9rem;transition:all 0.15s ease-in-out}
-      #blogFilter button:hover{background:var(--bs-tertiary-bg,#f8f9fa)}
-      #blogFilter button.active{background:var(--bs-primary,#478079);color:#fff;border-color:var(--bs-primary,#478079)}
-      #blogFilter button.active .badge{background:rgba(255,255,255,0.25)!important;color:#fff}
-    </style>
     <div id="blogFilter" class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-4 p-0">
       <span class="text-muted small">{{ len $articles }} long-form articles</span>
       {{ if $shares }}
@@ -98,7 +88,7 @@
     <div class="tab-content" id="blogFilterContent">
       <!-- Articles only -->
       {{ if $articles }}
-      <div class="tab-pane fade show active" id="articles-posts" role="tabpanel" aria-labelledby="articles-tab">
+      <div class="tab-pane fade show active" id="articles-posts" role="tabpanel">
         <div class="row g-4 blog-list">
           {{ range $articles }}
             <div class="col-12 col-md-6 col-lg-4">
@@ -107,16 +97,34 @@
                 <h2 class="h2 mb-3">
                   <a class="text-decoration-none stretched-link" href="{{ .RelPermalink }}">{{ .Title }}</a>
                 </h2>
-                {{ with .Summary }}
-                  <p class="mb-3">{{ . | plainify | truncate 200 }}</p>
+                {{ with .Description }}
+                  <p class="mb-3">{{ . }}</p>
+                {{ else }}
+                  {{ with .Summary }}
+                    <p class="mb-3">{{ . | plainify | truncate 200 }}</p>
+                  {{ end }}
                 {{ end }}
-                {{ $terms := or (.GetTerms "topics") (.GetTerms "tags") }}
-                {{ with $terms }}
+                {{ $cats := .GetTerms "categories" }}
+                {{ if $cats }}
                   <ul class="list-inline small text-muted mb-0">
-                    {{ range first 3 . }}
-                      <li class="list-inline-item">#{{ .LinkTitle }}</li>
+                    {{ range $cats }}
+                      <li class="list-inline-item">{{ .LinkTitle }}</li>
                     {{ end }}
                   </ul>
+                {{ else }}
+                  {{ $visibleTags := slice }}
+                  {{ range (.GetTerms "tags") }}
+                    {{ if not (in $plumbingTags (lower .LinkTitle)) }}
+                      {{ $visibleTags = $visibleTags | append . }}
+                    {{ end }}
+                  {{ end }}
+                  {{ with $visibleTags }}
+                    <ul class="list-inline small text-muted mb-0">
+                      {{ range first 3 . }}
+                        <li class="list-inline-item">#{{ .LinkTitle }}</li>
+                      {{ end }}
+                    </ul>
+                  {{ end }}
                 {{ end }}
               </article>
             </div>

@@ -1,5 +1,6 @@
 +++
 title = "Sounding Right Is Free Now"
+description = "AI made sounding competent free — and free things stop being signals. Why judgment, conviction, and real stakes matter more than polish."
 slug = "sounding-right-is-free-now"
 date = 2026-12-06T12:00:00+01:00
 draft = false

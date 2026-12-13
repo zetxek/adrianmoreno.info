@@ -1,5 +1,6 @@
 +++
 title = "The Other Debt: When \"Good Engineering\" Ignores Economic Sustainability"
+description = "Code the business can't afford to maintain is not good code, however clean it is. Why engineering sustainability has to include unit economics."
 date = "2026-02-16T22:00:00Z"
 draft = false
 tags = ["article"]

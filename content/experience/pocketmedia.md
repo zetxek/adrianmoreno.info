@@ -19,7 +19,7 @@ companyUrl: "https://www.pocketmedia.mobi/"
 ---
 ### First time leading a multi-cultural team
 
-At Pocket Media I lead the tech team of the company, in a process of product creation and launch to market. I was a member of the management team of the company, and lead up to 10 FTE, in charge of hiring, role definition, and performance management.
+At Pocket Media I led the tech team of the company, in a process of product creation and launch to market. I was a member of the management team of the company, and led a tech org of up to 15 FTE, in charge of hiring, role definition, and performance management.
 
 As part of my (team) tasks, I executed mobile and web (high scalability) development projects. I defined the products roadmap, milestones, and plans to achieve the objectives, as well as the
 talent acquisition.

@@ -1,8 +1,11 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // =============================================================================
@@ -502,5 +505,86 @@ func TestHtmlToMarkdown_NormalisesTopLevelHeading(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestHtmlToMarkdown_StripsMalformedLinkedInCoverAndDeadMentions(t *testing.T) {
+	input := `<img src="https://media.licdn.com/mediaD4D12AQGpqiqocFEPFw" alt="Cover">
+<p>Read <a href="https://www.linkedin.com/feed/?nis=true#"><strong>Rory Sutherland</strong></a> and <a href="https://example.com">real link</a>&#8203;.</p>`
+	// Inject literal U+200B as LinkedIn exports do
+	input = strings.ReplaceAll(input, "&#8203;", "\u200b")
+
+	result := htmlToMarkdown(input)
+
+	if strings.Contains(result, "media.licdn.com") {
+		t.Errorf("Malformed LinkedIn cover URL should be stripped, got: %s", result)
+	}
+	if strings.Contains(result, "linkedin.com/feed/?nis=true") {
+		t.Errorf("Broken LinkedIn mention link should be unwrapped, got: %s", result)
+	}
+	if !strings.Contains(result, "**Rory Sutherland**") {
+		t.Errorf("Mention text should be preserved, got: %s", result)
+	}
+	if !strings.Contains(result, "[real link](https://example.com)") {
+		t.Errorf("Real links should be preserved, got: %s", result)
+	}
+	if strings.Contains(result, "\u200b") {
+		t.Errorf("Zero-width spaces should be stripped, got: %q", result)
+	}
+}
+
+func TestProcessArticleFile_DetectsDraftAndExtractsPulseURL(t *testing.T) {
+	dir := t.TempDir()
+
+	draftHTML := `<html><head><title>Half written</title></head><body><p class="created">Created on 2024-06-22 10:12</p><p>Unfinished sentence and a</p></body></html>`
+	draftPath := filepath.Join(dir, "2024-06-22 10:12:21.0-Half written.html")
+	if err := os.WriteFile(draftPath, []byte(draftHTML), 0644); err != nil {
+		t.Fatal(err)
+	}
+	draftPost, err := processArticleFile(draftPath)
+	if err != nil {
+		t.Fatalf("processArticleFile(draft) failed: %v", err)
+	}
+	if !draftPost.IsDraft {
+		t.Errorf("Expected unpublished article to be marked IsDraft=true")
+	}
+
+	pubHTML := `<html><head><title>Published&#x200b; Post</title></head><body><h1><a href="https://www.linkedin.com/pulse/published-post">Published Post</a></h1><p class="published">Published on 2025-07-30 20:08</p><p>Body text.</p></body></html>`
+	pubHTML = strings.ReplaceAll(pubHTML, "&#x200b;", "\u200b")
+	pubPath := filepath.Join(dir, "published-post.html")
+	if err := os.WriteFile(pubPath, []byte(pubHTML), 0644); err != nil {
+		t.Fatal(err)
+	}
+	pubPost, err := processArticleFile(pubPath)
+	if err != nil {
+		t.Fatalf("processArticleFile(published) failed: %v", err)
+	}
+	if pubPost.IsDraft {
+		t.Errorf("Expected published article to have IsDraft=false")
+	}
+	if pubPost.URL != "https://www.linkedin.com/pulse/published-post" {
+		t.Errorf("Expected Pulse URL extracted to post.URL, got %q", pubPost.URL)
+	}
+	if strings.Contains(pubPost.Content, "## [Published Post]") {
+		t.Errorf("Duplicate leading Pulse H1 should be stripped from body, got: %s", pubPost.Content)
+	}
+	if strings.Contains(pubPost.Title, "\u200b") {
+		t.Errorf("Zero-width spaces should be stripped from title, got: %q", pubPost.Title)
+	}
+}
+
+func TestBuildFrontmatter_NoDefaultProfessionalCategoryAndRespectsDraft(t *testing.T) {
+	post := LinkedInPost{
+		Date:        time.Date(2025, 7, 30, 20, 8, 0, 0, time.UTC),
+		Title:       "Test",
+		ContentType: "article",
+		IsDraft:     true,
+	}
+	fm := buildFrontmatter(post, "", "create")
+	if strings.Contains(fm, "Professional") {
+		t.Errorf("Frontmatter must not inject catch-all 'Professional' category, got:\n%s", fm)
+	}
+	if !strings.Contains(fm, "draft = true") {
+		t.Errorf("Frontmatter should mark unpublished draft as draft = true, got:\n%s", fm)
 	}
 }

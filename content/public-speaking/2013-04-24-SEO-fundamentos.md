@@ -1,6 +1,6 @@
 ---
 title: "🇪🇸 Fundamentos de posicionamiento en buscadores"
-type: []
+format: []
 date: 2013-04-24
 image: ""
 link: https://speakerdeck.com/zetxek/fundamentos-de-seo

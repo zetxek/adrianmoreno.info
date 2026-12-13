@@ -33,6 +33,13 @@ test.describe('Search indexing of thin pages', () => {
     }
   });
 
+  test('internal helper pages and plumbing tags are noindex', async ({ page }) => {
+    for (const path of ['/home/', '/education/', '/tags/share/', '/tags/imported/', '/tags/linkedin/']) {
+      await page.goto(path);
+      expect(await robotsMeta(page), path).toBe('noindex, follow');
+    }
+  });
+
   test('the sitemap lists articles but no noindex pages', async ({ request }) => {
     const xml = await (await request.get('/sitemap.xml')).text();
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
@@ -40,5 +47,7 @@ test.describe('Search indexing of thin pages', () => {
     expect(locs).toContain('/blog/the-saaspocalypse-that-never-came/');
     expect(locs).not.toContain('/blog/2011-07-28-rt-emilio_diez-curioso-cartel-publicitario-de/');
     expect(locs.filter((p) => /^\/book_(authors|categories)\//.test(p))).toEqual([]);
+    expect(locs.filter((p) => /^\/(home|footer|education)\//.test(p))).toEqual([]);
+    expect(locs.filter((p) => /^\/tags\/(share|imported|linkedin|article)\/$/.test(p))).toEqual([]);
   });
 });

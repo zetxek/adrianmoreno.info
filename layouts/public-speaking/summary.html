@@ -1,12 +1,13 @@
-    <li class="book-content col-sm-12 {{ if .Params.featured }}featured{{ end }}">
-        <h2 class="h5 title">{{ .Title }}</h2>
-        <p class="h6">{{ if isset .Params "length" }} {{ if gt (len .Params.length) 0 }} ({{ .Params.length }}) {{ end }} {{ end }} {{ if isset .Params "date" }} {{ .Params.date.Format "January 2, 2006" }} {{ end }} </p>
-        <a class="link" href="{{ .Params.link }}" target="_blank" rel="noopener noreferrer">
-            🔗
-        </a>
+    <li class="book-content col-sm-12 mb-4 {{ if .Params.featured }}featured{{ end }}">
+        <h2 class="h5 title mb-1">{{ .Title }}</h2>
+        <p class="h6 text-muted small mb-2">
+          {{- with .Params.date }}{{ .Format "January 2, 2006" }}{{ end -}}
+          {{- if and .Params.length (gt (len .Params.length) 0) }} · {{ .Params.length }}{{ end -}}
+          {{- with .Params.link }} · <a class="link" href="{{ . }}" target="_blank" rel="noopener noreferrer" aria-label="Watch / listen: {{ $.Title }} (opens in a new tab)">Watch / listen ↗</a>{{ end -}}
+        </p>
         {{ if gt (len .Summary) 0 }}
             <div>
-            {{ .Summary }} 
+            {{ .Summary }}
             </div>
-        {{ end }} 
+        {{ end }}
     </li>

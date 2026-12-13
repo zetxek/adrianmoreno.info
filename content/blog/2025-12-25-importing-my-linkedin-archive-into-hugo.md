@@ -1,9 +1,9 @@
 +++
 title = "📥 Importing my LinkedIn archive into Hugo"
+description = "How I built a Go importer to bring my LinkedIn posts and articles into Hugo so my writing lives on infrastructure I own and control."
 date = "2025-12-25T12:00:00Z"
 draft = false
 tags = ["article", "hugo", "linkedin", "automation", "ai"]
-categories = ["Engineering & Product"]
 layout = "blog"
 toc = true
 +++

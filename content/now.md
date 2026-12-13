@@ -2,12 +2,10 @@
 title: "Now"
 type: "blog"
 date: 2026-12-12
-lastmod: 2026-12-12
+lastmod: 2026-12-13
 ---
 
 ## What I'm up to now
-
-*Last updated: December 2026*
 
 ## Open to
 
@@ -31,7 +29,7 @@ Three themes I keep coming back to:
 - **[AI-era leadership](/categories/ai-era-leadership/)** — AI in engineering workflows: practical adoption, not hype. Start with [Be a Shepherd, Not a Fence]({{< ref "/blog/2026-03-23-be-a-shepperd-not-a-fence-stop-gatekeeping-vibe-coders.md" >}}).
 - **[Human systems](/categories/human-systems/)** — empathy in engineering leadership, making explicit the implicit, and breaking silos through cross-functional ownership. Start with [Nobody Can Fix What Nobody Told Them]({{< ref "/blog/2026-10-04-feedback-isnt-attack-its-a-gift.md" >}}) and [Making explicit the implicit]({{< ref "/blog/2024-03-03-making-explicit-the-implicit-exploring-parallel-un.md" >}}).
 
-I publish mostly on [LinkedIn](https://www.linkedin.com/in/adrianmoreno/) and archive longer pieces on my [blog](/blog). Public speaking has been quieter the last couple of years — small kid at home — and I'm planning to ramp it back up.
+I publish long-form essays on my [articles page](/blog/) (and by [newsletter](/newsletter/)), with shorter notes imported from [LinkedIn](https://www.linkedin.com/in/adrianmoreno/) kept in the [archive](/archive/). Public speaking has been quieter the last couple of years — small kid at home — and I'm planning to ramp it back up.
 
 ## Reading
 

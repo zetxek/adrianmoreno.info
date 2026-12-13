@@ -1,32 +1,21 @@
 +++
 title = "Making explicit the implicit: Exploring parallel universes while creating alignment"
+description = "Why unspoken assumptions derail software teams, and how making the implicit explicit creates alignment across engineering, product, and stakeholders."
 date = "2024-03-03T18:08:00Z"
 draft = false
 tags = ["linkedin", "imported", "article"]
 categories = ["Human Systems"]
 layout = "blog"
+originalURL = "https://www.linkedin.com/pulse/making-explicit-implicit-exploring-parallel-universes-moreno-pe%C3%B1a-nvzwf"
 originalDate = "March 3, 2024"
 contentHash = "7f0e5c176221415112cc38bb33eefd18bf753c267cf172fe4a594a3bedf1bbef"
 +++
-
-
-
-
-
-
-
-
-
-
-![In a way, creating something together is like exploring the ](https://media.licdn.com/mediaD4D12AQGY8axfaTOJXA)
-
-## [Making explicit the implicit: Exploring parallel universes while creating alignment](https://www.linkedin.com/pulse/making-explicit-implicit-exploring-parallel-universes-moreno-pe%C3%B1a-nvzwf)
 
 *Making explicit the implicit* might be my most repeated mantra when working with software development teams - or product development by extension.
 
 When working in a technological context, with interrelated products, you are constantly faced with complex and ambiguous problems that require creative and innovative solutions. You have to make decisions based on incomplete or conflicting information, and communicate them effectively to your team and stakeholders. You also have to deal with the human and emotional aspects of leading people, such as motivating, coaching, and resolving conflicts.
 
-### How will this benefit you?
+## How will this benefit you?
 
 ✍️ One of the most important skills that can help you navigate these challenges is making explicit the implicit. This means being aware of your own assumptions, beliefs, and biases that influence your thinking and behavior, and sharing them openly with others. By doing this, you can:
 
@@ -34,7 +23,7 @@ When working in a technological context, with interrelated products, you are con
 - Increase trust and collaboration. When you share your assumptions openly, you show vulnerability and honesty, which are essential for building trust and rapport. You also signal that you are open to learning and changing your mind, which fosters a culture of curiosity and experimentation.
 - Enhance creativity and innovation. When you challenge your assumptions, you can discover new possibilities and opportunities that you might have overlooked or dismissed. You can also generate more diverse and original ideas by combining and integrating different assumptions and perspectives.
 
-### How do you make it happen?
+## How do you make it happen?
 
 Making explicit the implicit is not easy. It requires a lot of self-awareness, reflection and lots of curiosity, to become aware of what things you are taking for granted that others might overlook, or have a completely different take. It also requires practice, feedback, and being very open to iterating.
 
@@ -53,7 +42,7 @@ Making explicit the implicit is not easy. It requires a lot of self-awareness, r
 - Experiment with your assumptions. Test your assumptions by conducting experiments or trying new approaches. Observe the results and learn from them. Adjust your assumptions or actions accordingly.
 - Try to look at the problem as a newcomer. Look at the situation as if you didn't have any context, would you evaluate it in the same way? What information leads to evaluate it in a different way? What learnings are you applying that are not explicitly written down?
 
-### Wrapping up - what's in for you?
+## Wrapping up - what's in for you?
 
 *Making explicit the implicit* is a powerful way to improve your impact as a technology leader, and to drive better decision making. It helps you create an environment where people have factual conversations, and challenge each other in a healthy way - which is key to a psychologically safe environment as well as to a high performance team.It can help you make better decisions, communicate more clearly, lead more authentically, and foster a culture of learning and innovation in your team or organization.
 

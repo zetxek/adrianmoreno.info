@@ -3,14 +3,19 @@
     "installCommand": "dnf -y install golang ; hugo mod npm pack ; npm i -D postcss postcss-cli autoprefixer; npm i",
     "buildCommand": "echo VERCEL_GIT_COMMIT_REF=$VERCEL_GIT_COMMIT_REF; if [ \"$VERCEL_GIT_COMMIT_REF\" == \"gh-pages\" ]; then echo \"Skipping build\" && exit 0; else echo \"Looking for build script\" && test -f vercel-build.sh && chmod +x vercel-build.sh && ./vercel-build.sh; fi; ",
     "cleanUrls": true,
+    "redirects": [
+        { "source": "/files/cv_adrian_moreno_english_cover.pdf", "destination": "/cv/cv-adrian-moreno-cover.pdf", "permanent": true },
+        { "source": "/files/cv_adrian_moreno_english_no-cover.pdf", "destination": "/cv/cv-adrian-moreno.pdf", "permanent": true },
+        { "source": "/files/cv_adrian_moreno_english.pdf", "destination": "/cv/cv-adrian-moreno.pdf", "permanent": true }
+    ],
     "headers": [
         {
           "source": "/(.*)",
           "headers": [
-            { "key": "Access-Control-Allow-Credentials", "value": "true" },
-            { "key": "Access-Control-Allow-Origin", "value": "*" },
-            { "key": "Access-Control-Allow-Methods", "value": "GET,OPTIONS,PATCH,DELETE,POST,PUT" },
-            { "key": "Access-Control-Allow-Headers", "value": "X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version" }
+            { "key": "X-Content-Type-Options", "value": "nosniff" },
+            { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+            { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+            { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
           ]
         }
       ]  

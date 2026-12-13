@@ -56,12 +56,12 @@
     "node": ">=22",
     "npm": ">= 3.0.0"
   },
-  "homepage": "https://bitbucket.org/zetxek/adrianmoreno.info",
+  "homepage": "https://github.com/zetxek/adrianmoreno.info",
   "license": "ISC",
   "name": "adrianmoreno.info",
   "repository": {
     "type": "git",
-    "url": "git+https://bitbucket.org/zetxek/adrianmoreno.info.git"
+    "url": "git+https://github.com/zetxek/adrianmoreno.info.git"
   },
   "type": "commonjs",
   "version": "1.0.0"

@@ -1,5 +1,5 @@
 ---
-title: "Think Again: The Power of Knowing What You Don't Know Hardcover"
+title: "Think Again: The Power of Knowing What You Don't Know"
 book_authors: ["Adam Grant"]
 book_categories: ["Psychology (cognitive, evolutionary, philosophy...)"]
 year: 2021

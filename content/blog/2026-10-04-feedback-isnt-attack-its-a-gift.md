@@ -1,5 +1,6 @@
 +++
 title = "Nobody Can Fix What Nobody Told Them"
+description = "Why holding back constructive feedback leaves someone alone with a problem only you can see — and how managers can deliver it with care."
 slug = "feedback-isnt-attack-its-a-gift"
 date = "2026-10-04T12:00:00+02:00"
 draft = false
