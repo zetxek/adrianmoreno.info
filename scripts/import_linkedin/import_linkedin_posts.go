@@ -36,11 +36,17 @@ type LinkedInPost struct {
 	Title          string
 	ImageURLs      []string // URLs from Rich_Media.csv
 	LocalImages    []string // Local file paths after download
-	ContentHash     string   // SHA256 hash for duplicate detection
-	IsReshare       bool     // True if this is a reshare of another LinkedIn post
-	ResharedPostURL string   // URL of the original LinkedIn post being reshared (extracted via browser)
-	IsDraft         bool     // True for unpublished LinkedIn drafts
+	ContentHash       string            // SHA256 hash for duplicate detection
+	LegacyContentHash string            // Pre-cleanup hash for matching legacy imports
+	CreatedDate       time.Time         // Optional "Created on" date for legacy article lookup
+	IsReshare         bool              // True if this is a reshare of another LinkedIn post
+	ResharedPostURL   string            // URL of the original LinkedIn post being reshared (extracted via browser)
+	IsDraft           bool              // True for unpublished LinkedIn drafts
+	ImageReplacements map[string]string // Inline image URL -> local path (or "" if stripped)
 }
+
+// httpGet is overridden in unit tests to avoid network calls.
+var httpGet = http.Get
 
 type RichMediaEntry struct {
 	DateTime    time.Time
@@ -572,7 +578,7 @@ func downloadImage(imgURL, imagesDir, dateStr, slug string, index int) (string, 
 	}
 
 	// Download image
-	resp, err := http.Get(imgURL)
+	resp, err := httpGet(imgURL)
 	if err != nil {
 		return "", fmt.Errorf("failed to fetch image: %w", err)
 	}
@@ -930,6 +936,16 @@ func processArticleFile(filePath string) (*LinkedInPost, error) {
 		}
 	}
 
+	// Extract "Created on" date separately so legacy imports keyed by creation
+	// date still match during update mode even when "Published on" differs.
+	var createdDate time.Time
+	createdRegex := regexp.MustCompile(`Created on (\d{4}-\d{2}-\d{2} \d{2}:\d{2})`)
+	if createdMatch := createdRegex.FindStringSubmatch(htmlContent); len(createdMatch) >= 2 {
+		if parsed, err := time.Parse("2006-01-02 15:04", createdMatch[1]); err == nil {
+			createdDate = parsed
+		}
+	}
+
 	// Prefer "Published on" date when present; fall back to "Created on"
 	if parsedDate.IsZero() && len(publishedMatch) >= 2 {
 		parsedDate, err = time.Parse("2006-01-02 15:04", publishedMatch[1])
@@ -938,15 +954,8 @@ func processArticleFile(filePath string) (*LinkedInPost, error) {
 		}
 	}
 
-	if parsedDate.IsZero() {
-		createdRegex := regexp.MustCompile(`Created on (\d{4}-\d{2}-\d{2} \d{2}:\d{2})`)
-		createdMatch := createdRegex.FindStringSubmatch(htmlContent)
-		if len(createdMatch) >= 2 {
-			parsedDate, err = time.Parse("2006-01-02 15:04", createdMatch[1])
-			if err != nil {
-				parsedDate = time.Time{}
-			}
-		}
+	if parsedDate.IsZero() && !createdDate.IsZero() {
+		parsedDate = createdDate
 	}
 
 	if parsedDate.IsZero() {
@@ -960,14 +969,17 @@ func processArticleFile(filePath string) (*LinkedInPost, error) {
 		return nil, fmt.Errorf("Could not find body content")
 	}
 
-	bodyContent := bodyMatch[1]
+	originalBodyContent := bodyMatch[1]
+	bodyContent := originalBodyContent
 
 	// Extract the Pulse canonical URL from the article's leading <h1><a href="...">
 	// and strip that duplicate title heading (Hugo already renders frontmatter title as <h1>).
 	originalURL := ""
+	legacyContentHash := ""
 	pulseH1Regex := regexp.MustCompile(`(?s)<h1[^>]*>\s*<a[^>]*\shref=["'](https://www\.linkedin\.com/pulse/[^"']+)["'][^>]*>.*?</a>\s*</h1>`)
 	if pulseMatch := pulseH1Regex.FindStringSubmatch(bodyContent); len(pulseMatch) >= 2 {
 		originalURL = pulseMatch[1]
+		legacyContentHash = generateContentHash(htmlToMarkdown(originalBodyContent))
 		bodyContent = pulseH1Regex.ReplaceAllString(bodyContent, "")
 	}
 
@@ -975,12 +987,14 @@ func processArticleFile(filePath string) (*LinkedInPost, error) {
 	markdownContent := htmlToMarkdown(bodyContent)
 
 	return &LinkedInPost{
-		Date:        parsedDate,
-		Content:     markdownContent,
-		URL:         originalURL,
-		ContentType: "article",
-		Title:       title,
-		IsDraft:     isDraft,
+		Date:              parsedDate,
+		CreatedDate:       createdDate,
+		Content:           markdownContent,
+		LegacyContentHash: legacyContentHash,
+		URL:               originalURL,
+		ContentType:       "article",
+		Title:             title,
+		IsDraft:           isDraft,
 	}, nil
 }
 
@@ -1242,14 +1256,16 @@ func htmlToMarkdown(html string) string {
 }
 
 // localizeArticleImages downloads inline media.licdn.com images referenced in
-// article markdown into imagesDir so they survive LinkedIn's signed-URL expiry.
-// Any malformed or unreachable media.licdn.com image is stripped so dead images
-// are never published.
+// article markdown into imagesPath so they survive LinkedIn's signed-URL expiry.
+// Each source URL gets a deterministic slot (starting after listed ImageURLs and
+// keyed by URL hash) so failed downloads never collide with later images.
+// Unreachable media.licdn.com images are stripped so dead images are never published.
 func localizeArticleImages(post *LinkedInPost, imagesPath string) {
 	imgRe := regexp.MustCompile(`!\[([^\]]*)\]\((https?://media\.licdn\.com/[^)\s]+)\)`)
 	slug := createSlug(post.Title)
 	dateStr := post.Date.Format("2006-01-02")
-	imgIdx := len(post.LocalImages)
+	slotIdx := len(post.ImageURLs)
+	replacements := make(map[string]string)
 
 	post.Content = imgRe.ReplaceAllStringFunc(post.Content, func(match string) string {
 		sub := imgRe.FindStringSubmatch(match)
@@ -1257,16 +1273,50 @@ func localizeArticleImages(post *LinkedInPost, imagesPath string) {
 			return ""
 		}
 		alt, imgURL := sub[1], sub[2]
-		localPath, err := downloadImage(imgURL, imagesPath, dateStr, slug, imgIdx)
+		currentSlot := slotIdx
+		slotIdx++
+
+		urlHash := sha256.Sum256([]byte(imgURL))
+		slotSlug := fmt.Sprintf("%s-inline-%x", slug, urlHash[:4])
+		localPath, err := downloadImage(imgURL, imagesPath, dateStr, slotSlug, currentSlot)
 		if err != nil {
 			fmt.Printf("Warning: Stripping unreachable LinkedIn image for '%s' (%v)\n", post.Title, err)
+			replacements[imgURL] = ""
 			return ""
 		}
-		imgIdx++
+		replacements[imgURL] = localPath
 		post.LocalImages = append(post.LocalImages, localPath)
 		return fmt.Sprintf("![%s](%s)", alt, localPath)
 	})
+	if len(replacements) > 0 {
+		post.ImageReplacements = replacements
+	}
 	post.Content = regexp.MustCompile(`\n{3,}`).ReplaceAllString(strings.TrimSpace(post.Content), "\n\n")
+}
+
+// applyImageReplacements rewrites or strips media.licdn.com markdown image tags
+// in an existing post body while leaving unrelated editorial changes untouched.
+func applyImageReplacements(body string, replacements map[string]string) string {
+	if len(replacements) == 0 {
+		return body
+	}
+	imgRe := regexp.MustCompile(`!\[([^\]]*)\]\((https?://media\.licdn\.com/[^)\s]+)\)`)
+	updated := imgRe.ReplaceAllStringFunc(body, func(match string) string {
+		sub := imgRe.FindStringSubmatch(match)
+		if len(sub) < 3 {
+			return match
+		}
+		alt, imgURL := sub[1], sub[2]
+		localPath, ok := replacements[imgURL]
+		if !ok {
+			return match
+		}
+		if localPath == "" {
+			return ""
+		}
+		return fmt.Sprintf("![%s](%s)", alt, localPath)
+	})
+	return regexp.MustCompile(`\n{3,}`).ReplaceAllString(updated, "\n\n")
 }
 
 func createTitle(content string) string {
@@ -1466,18 +1516,29 @@ func findExistingPost(post LinkedInPost, index *PostIndex) string {
 		}
 	}
 
-	// Try by content hash
+	// Try by content hash (current and legacy pre-cleanup hash)
 	if post.ContentHash != "" {
 		if filePath, exists := index.ByHash[post.ContentHash]; exists {
 			return filePath
 		}
 	}
+	if post.LegacyContentHash != "" {
+		if filePath, exists := index.ByHash[post.LegacyContentHash]; exists {
+			return filePath
+		}
+	}
 
-	// Try by date + slug
+	// Try by date + slug (published date first, then legacy created date)
 	slug := createSlug(post.Title)
 	dateSlug := fmt.Sprintf("%s-%s", post.Date.Format("2006-01-02"), slug)
 	if filePath, exists := index.ByDateSlug[dateSlug]; exists {
 		return filePath
+	}
+	if !post.CreatedDate.IsZero() {
+		createdDateSlug := fmt.Sprintf("%s-%s", post.CreatedDate.Format("2006-01-02"), slug)
+		if filePath, exists := index.ByDateSlug[createdDateSlug]; exists {
+			return filePath
+		}
 	}
 
 	return ""
@@ -1514,8 +1575,8 @@ func updateHugoPost(projectRoot string, post LinkedInPost, existingFilePath stri
 	// Build new frontmatter
 	newFrontmatter := buildFrontmatter(post, oldFrontmatter, mode)
 
-	// Add reshared content reference if not already present in body
-	bodyWithReshare := body
+	// Persist localized/stripped inline image replacements in retained body
+	bodyWithReshare := applyImageReplacements(body, post.ImageReplacements)
 	if post.IsReshare && post.ResharedPostURL != "" {
 		// Check if reshared reference already exists
 		if !strings.Contains(body, "Reshared from:") && !strings.Contains(body, post.ResharedPostURL) {

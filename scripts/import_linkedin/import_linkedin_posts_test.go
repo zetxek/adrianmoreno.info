@@ -1,6 +1,8 @@
 package main
 
 import (
+	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -586,5 +588,150 @@ func TestBuildFrontmatter_NoDefaultProfessionalCategoryAndRespectsDraft(t *testi
 	}
 	if !strings.Contains(fm, "draft = true") {
 		t.Errorf("Frontmatter should mark unpublished draft as draft = true, got:\n%s", fm)
+	}
+}
+
+func TestBuildFrontmatter_PreservesDescriptionAndOriginalURL(t *testing.T) {
+	oldFM := `title = "Old"
+description = "Curated editorial description."
+date = "2024-03-03T18:08:00Z"
+draft = false
+tags = ["linkedin", "imported", "article"]
+categories = ["Human Systems"]
+layout = "blog"
+originalURL = "https://www.linkedin.com/pulse/existing-url"`
+
+	post := LinkedInPost{
+		Date:        time.Date(2024, 3, 3, 18, 8, 0, 0, time.UTC),
+		Title:       "Old",
+		ContentType: "article",
+		URL:         "", // no Pulse URL in re-import
+	}
+	fm := buildFrontmatter(post, oldFM, "update")
+	if !strings.Contains(fm, `description = "Curated editorial description."`) {
+		t.Errorf("Expected editorial description to be preserved, got:\n%s", fm)
+	}
+	if !strings.Contains(fm, `originalURL = "https://www.linkedin.com/pulse/existing-url"`) {
+		t.Errorf("Expected existing originalURL to be preserved when import has none, got:\n%s", fm)
+	}
+}
+
+func TestFindExistingPost_MatchesLegacyCreatedDateAndHash(t *testing.T) {
+	dir := t.TempDir()
+	html := `<html><head><title>Garden</title></head><body><h1><a href="https://www.linkedin.com/pulse/garden">Garden</a></h1><p class="created">Created on 2024-06-21 10:12</p><p class="published">Published on 2024-06-22 10:12</p><p>Body text.</p></body></html>`
+	p := filepath.Join(dir, "garden.html")
+	if err := os.WriteFile(p, []byte(html), 0644); err != nil {
+		t.Fatal(err)
+	}
+	post, err := processArticleFile(p)
+	if err != nil {
+		t.Fatalf("processArticleFile failed: %v", err)
+	}
+	post.ContentHash = generateContentHash(post.Content)
+
+	// Legacy file indexed under CreatedDate (2024-06-21) with no originalURL
+	idxByDate := &PostIndex{
+		ByURL:      map[string]string{},
+		ByHash:     map[string]string{},
+		ByDateSlug: map[string]string{"2024-06-21-garden": "content/blog/2024-06-21-garden.md"},
+	}
+	if got := findExistingPost(*post, idxByDate); got != "content/blog/2024-06-21-garden.md" {
+		t.Errorf("Expected legacy created-date match, got %q", got)
+	}
+
+	// Legacy file indexed under pre-cleanup content hash
+	idxByLegacyHash := &PostIndex{
+		ByURL:      map[string]string{},
+		ByHash:     map[string]string{post.LegacyContentHash: "content/blog/2024-06-21-garden.md"},
+		ByDateSlug: map[string]string{},
+	}
+	if got := findExistingPost(*post, idxByLegacyHash); got != "content/blog/2024-06-21-garden.md" {
+		t.Errorf("Expected legacy contentHash match, got %q", got)
+	}
+}
+
+func TestLocalizeArticleImages_DeterministicSlotsAndPersistsOnUpdate(t *testing.T) {
+	origGet := httpGet
+	defer func() { httpGet = origGet }()
+
+	imgFail := "https://media.licdn.com/dms/image/v2/fail/img.png"
+	imgOK := "https://media.licdn.com/dms/image/v2/ok/img.png"
+
+	httpGet = func(u string) (*http.Response, error) {
+		if u == imgOK {
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header:     http.Header{"Content-Type": []string{"image/png"}},
+				Body:       io.NopCloser(strings.NewReader("PNGDATA")),
+			}, nil
+		}
+		return &http.Response{
+			StatusCode: http.StatusForbidden,
+			Header:     http.Header{},
+			Body:       io.NopCloser(strings.NewReader("")),
+		}, nil
+	}
+
+	projectRoot := t.TempDir()
+	imagesPath := filepath.Join(projectRoot, "static", "images", "linkedin")
+	blogDir := filepath.Join(projectRoot, "content", "blog")
+	if err := os.MkdirAll(imagesPath, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(blogDir, 0755); err != nil {
+		t.Fatal(err)
+	}
+
+	// Simulate listed image 0 failing and listed image 1 succeeding (slot 1 already exists)
+	existingListed := filepath.Join(imagesPath, "2025-07-30-sample-2.png")
+	if err := os.WriteFile(existingListed, []byte("LISTED"), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	post := LinkedInPost{
+		Date:        time.Date(2025, 7, 30, 12, 0, 0, 0, time.UTC),
+		Title:       "Sample",
+		ContentType: "article",
+		ImageURLs:   []string{"https://example.com/a.png", "https://example.com/b.png"},
+		LocalImages: []string{"/images/linkedin/2025-07-30-sample-2.png"},
+		Content:     "Intro\n\n![bad](" + imgFail + ")\n\n![good](" + imgOK + ")\n\nOutro",
+	}
+
+	localizeArticleImages(&post, imagesPath)
+
+	if strings.Contains(post.Content, imgFail) {
+		t.Errorf("Unreachable image should be stripped from post.Content, got:\n%s", post.Content)
+	}
+	if strings.Contains(post.Content, imgOK) {
+		t.Errorf("Reachable image should be rewritten to local path, got:\n%s", post.Content)
+	}
+	localGood := post.ImageReplacements[imgOK]
+	if localGood == "" || localGood == "/images/linkedin/2025-07-30-sample-2.png" {
+		t.Errorf("Expected unique local path not colliding with listed slot, got %q", localGood)
+	}
+
+	// Verify updateHugoPost rewrites the retained body on disk while keeping editorial prose
+	relPath := filepath.Join("content", "blog", "2025-07-30-sample.md")
+	existingFile := "+++\ntitle = \"Sample\"\ndescription = \"Keep me\"\ndate = \"2025-07-30T12:00:00Z\"\ndraft = false\ntags = [\"linkedin\", \"imported\", \"article\"]\nlayout = \"blog\"\n+++\n\nCustom editorial intro.\n\n![bad](" + imgFail + ")\n\n![good](" + imgOK + ")\n"
+	if err := os.WriteFile(filepath.Join(projectRoot, relPath), []byte(existingFile), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := updateHugoPost(projectRoot, post, relPath, "update"); err != nil {
+		t.Fatalf("updateHugoPost failed: %v", err)
+	}
+	updatedBytes, err := os.ReadFile(filepath.Join(projectRoot, relPath))
+	if err != nil {
+		t.Fatal(err)
+	}
+	updated := string(updatedBytes)
+	if !strings.Contains(updated, "Custom editorial intro.") {
+		t.Errorf("Expected editorial body edits to be preserved, got:\n%s", updated)
+	}
+	if strings.Contains(updated, "media.licdn.com") {
+		t.Errorf("Expected expiring media.licdn.com URLs to be rewritten/stripped in updated file, got:\n%s", updated)
+	}
+	if !strings.Contains(updated, "![good]("+localGood+")") {
+		t.Errorf("Expected localized image path %q in updated body, got:\n%s", localGood, updated)
 	}
 }

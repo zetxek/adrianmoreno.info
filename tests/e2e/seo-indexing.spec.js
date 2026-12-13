@@ -50,4 +50,12 @@ test.describe('Search indexing of thin pages', () => {
     expect(locs.filter((p) => /^\/(home|footer|education)\//.test(p))).toEqual([]);
     expect(locs.filter((p) => /^\/tags\/(share|imported|linkedin|article)\/$/.test(p))).toEqual([]);
   });
+
+  test('the blog RSS feed includes articles and excludes LinkedIn shares', async ({ request }) => {
+    const xml = await (await request.get('/blog/index.xml')).text();
+    const links = [...xml.matchAll(/<link>([^<]+)<\/link>/g)].map((m) => m[1]);
+
+    expect(links.some((u) => u.includes('/blog/the-saaspocalypse-that-never-came/'))).toBe(true);
+    expect(links.some((u) => u.includes('/blog/2011-07-28-rt-emilio_diez-curioso-cartel-publicitario-de/'))).toBe(false);
+  });
 });
