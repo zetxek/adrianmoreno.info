@@ -1,6 +1,6 @@
 ---
 title: "Podcast with Startup León: Performance marketing and work culture in Spain vs Netherlands"
-type: ["podcast"]
+format: ["podcast"]
 date: 2017-03-19
 length: ""
 image: ""

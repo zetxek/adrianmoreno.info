@@ -7,17 +7,17 @@
 
 ## Footer
 - id: "footer_notice"
-  translation: "<a href=\"https://github.com/zetxek/adrianmoreno.info\">Content</a> and <a href=\"https://github.com/zetxek/adritian-free-hugo-theme\">code available in GitHub</a>."
+  translation: "© Adrián Moreno Peña · <a href=\"https://github.com/zetxek/adrianmoreno.info\">Source</a> and <a href=\"https://github.com/zetxek/adritian-free-hugo-theme\">theme on GitHub</a>."
 
 - id: "language"
   translation: "Language"
 
 ## Homepage head title
 - id: "head_title"
-  translation: "Adrián Moreno Peña | VP of Technology @ Worksome ⸱ Product & Engineering Leader (Copenhagen)"
+  translation: "Adrián Moreno Peña | Engineering & Product Leader (Copenhagen)"
 
 - id: "head_description"
-  translation: "VP of Technology at Worksome, leading Product, Engineering, and Design. Nearly two decades across Spain, the Netherlands, and Denmark — IC, founder, CTO, VP. I help companies align business strategy, product strategy, and engineering execution."
+  translation: "SVP Product & Engineering at Worksome (Copenhagen), leading Product, Engineering & Design. Writing on engineering economics, AI in teams & human systems."
 
 ## Homepage showcase
 - id: "showcase_title"
@@ -27,7 +27,7 @@
   translation: "Engineer, builder, leader"
 
 - id: "showcase_description"
-  translation: "<p>I lead <strong>Product, Engineering, and Design</strong> at <a target='_blank' rel='noopener noreferrer' href='https://www.worksome.com/'>Worksome</a> — a Danish company reshaping how businesses and independent professionals work together.</p><p>My focus: aligning <strong>business strategy, product strategy, and engineering execution</strong> — so teams ship outcomes that move the business, and keep doing it as the company scales.</p><p><small>Nearly two decades across 🇪🇸 Spain · 🇳🇱 Netherlands · 🇩🇰 Denmark — IC, <a href='/experience/zadiasoftware/'>founder</a>, CTO, VP.</small></p>"
+  translation: "<p>I lead <strong>Product, Engineering, and Design</strong> at <a target='_blank' rel='noopener noreferrer' href='https://www.worksome.com/'>Worksome</a> — a Danish company reshaping how businesses and independent professionals work together.</p><p>My focus: aligning <strong>business strategy, product strategy, and engineering execution</strong> — so teams ship outcomes that move the business, and keep doing it as the company scales.</p><p><small>Nearly two decades across 🇪🇸 Spain · 🇳🇱 Netherlands · 🇩🇰 Denmark — IC, <a href='/experience/zadiasoftware/'>founder</a>, CTO, SVP.</small></p>"
 
 - id: "showcase_button"
   translation: "Contact"
@@ -53,7 +53,7 @@
   translation: "Download résumé"
 
 - id: "experience_button2_url"
-  translation: "/files/cv_adrian_moreno_english.pdf"
+  translation: "/cv/cv-adrian-moreno.pdf"
 
 - id: "experience_button3"
   translation: "All experience"
@@ -124,19 +124,19 @@
 
 ## Blog
 - id: "blog_stats_posts"
-  translation: "Total posts"
+  translation: "Articles"
 
 - id: "blog_stats_last_updated"
   translation: "Last updated"
 
 - id: "blog_stats_first_post"
-  translation: "First post"
+  translation: "First article"
 
 - id: "blog_stats_topics"
-  translation: "Topics"
+  translation: "Themes"
 
 - id: "blog_stats_latest_post"
-  translation: "Latest post"
+  translation: "Latest article"
 
 - id: "read_more"
   translation: "Read more"

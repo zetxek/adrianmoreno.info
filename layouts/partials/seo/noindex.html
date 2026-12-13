@@ -1,14 +1,21 @@
 {{- /*
-  Returns true for thin pages that stay browsable but should not be indexed:
-  - short LinkedIn shares (the importer tags them "share"); this also covers the
-    Spanish-language posts, which are all shares
+  Returns true for thin, internal, or plumbing pages that stay browsable
+  but should not be indexed or listed in sitemap.xml:
+  - short LinkedIn shares (tagged "share"); covers Spanish-language shares too
   - book author and book category listings
+  - internal content sections used to assemble the homepage/footer/CV
+    (home, footer, education)
+  - internal plumbing tag listings (share, imported, linkedin, article)
   Used by head_custom.html (robots meta) and sitemap.xml (exclusion).
 */ -}}
 {{- $noindex := false -}}
 {{- if and (eq .Section "blog") (in .Params.tags "share") -}}
   {{- $noindex = true -}}
+{{- else if in (slice "home" "footer" "education") .Section -}}
+  {{- $noindex = true -}}
 {{- else if and (in (slice "taxonomy" "term") .Kind) (in (slice "book_authors" "book_categories") .Type) -}}
+  {{- $noindex = true -}}
+{{- else if and (eq .Kind "term") (eq .Type "tags") (in (slice "share" "imported" "linkedin" "article") (lower .Data.Term)) -}}
   {{- $noindex = true -}}
 {{- end -}}
 {{- return $noindex -}}

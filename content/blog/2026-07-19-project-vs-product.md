@@ -1,5 +1,6 @@
 +++
 title = "Project vs Product Work: when is your work done"
+description = "The gap between finishing a task and owning an outcome: how project thinking differs from product thinking, and what I look for when hiring."
 date = "2026-07-24T08:00:00+01:00"
 draft = false
 tags = ["article", "engineering", "product", "hiring", "leadership", "project-management", "product-management"]

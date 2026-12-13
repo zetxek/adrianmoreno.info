@@ -1,0 +1,28 @@
+# Licensing
+
+This repository contains both the **code** that builds [adrianmoreno.info](https://www.adrianmoreno.info/) and the **written content** published on it. They are licensed separately:
+
+## Site code — ISC License
+
+Copyright (c) Adrián Moreno Peña
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+## Written content & personal media — All Rights Reserved
+
+Copyright (c) Adrián Moreno Peña. All rights reserved.
+
+Articles, essays, book notes, career narratives, CV copy, and personal images
+under `content/`, `data/`, `assets/images/`, and `static/images/` may not be
+republished in full without permission. Short excerpts and quotes are welcome
+with attribution and a link back to the original page on `adrianmoreno.info`.

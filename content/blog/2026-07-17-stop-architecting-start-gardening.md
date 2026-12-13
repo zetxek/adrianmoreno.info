@@ -1,5 +1,6 @@
 +++
 title = "Stop Architecting, Start Gardening"
+description = "A ten-year-old codebase isn't a cathedral blueprint — it's an overgrown garden. Why tending software beats chasing clean-slate architecture."
 slug = "stop-architecting-start-gardening"
 date = "2026-07-17T12:00:00+02:00"
 draft = false

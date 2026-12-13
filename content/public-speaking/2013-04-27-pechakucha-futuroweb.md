@@ -1,6 +1,6 @@
 ---
 title: "🇪🇸 La web: pasado, evolución y futuro"
-type: []
+format: []
 date: 2013-04-27
 image: ""
 link: https://speakerdeck.com/zetxek/la-web-pasado-evolucion-y-futuro

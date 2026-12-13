@@ -1,6 +1,6 @@
 ---
 title: "Podcast: Workplace and team culture in distributed teams"
-type: ["podcast"]
+format: ["podcast"]
 date: 2023-07-26
 length: ""
 image: ""

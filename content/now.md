@@ -1,13 +1,11 @@
 ---
 title: "Now"
 type: "blog"
-date: 2026-10-13
-lastmod: 2026-10-13
+date: 2026-12-12
+lastmod: 2026-12-13
 ---
 
 ## What I'm up to now
-
-*Last updated: October 2026*
 
 ## Open to
 
@@ -19,9 +17,9 @@ Not actively looking for a new role, but open to:
 
 ## Work
 
-I'm **VP of Technology at [Worksome](https://www.worksome.com/)** in Copenhagen, leading Product, Engineering & Design. We're building a Freelance Management System and marketplace that helps companies find, hire, and manage freelance talent compliantly and at scale.
+I'm **SVP Product & Engineering at [Worksome](https://www.worksome.com/)** in Copenhagen, leading Product, Engineering & Design. We're building a Freelance Management System and marketplace that helps companies find, hire, and manage freelance talent compliantly and at scale.
 
-I'm driving adoption of **gen-AI tools and processes** across the engineering organization — from code generation and AI-assisted data analysis to agentic coding for DevOps automation.
+I'm driving adoption of **gen-AI tools and processes** beyond Product & Engineering, across the whole company — from code generation and AI-assisted data analysis to agentic coding for DevOps automation.
 
 ## Writing & Thinking
 
@@ -31,7 +29,7 @@ Three themes I keep coming back to:
 - **[AI-era leadership](/categories/ai-era-leadership/)** — AI in engineering workflows: practical adoption, not hype. Start with [Be a Shepherd, Not a Fence]({{< ref "/blog/2026-03-23-be-a-shepperd-not-a-fence-stop-gatekeeping-vibe-coders.md" >}}).
 - **[Human systems](/categories/human-systems/)** — empathy in engineering leadership, making explicit the implicit, and breaking silos through cross-functional ownership. Start with [Nobody Can Fix What Nobody Told Them]({{< ref "/blog/2026-10-04-feedback-isnt-attack-its-a-gift.md" >}}) and [Making explicit the implicit]({{< ref "/blog/2024-03-03-making-explicit-the-implicit-exploring-parallel-un.md" >}}).
 
-I publish mostly on [LinkedIn](https://www.linkedin.com/in/adrianmoreno/) and archive longer pieces on my [blog](/blog). Public speaking has been quieter the last couple of years — small kid at home — and I'm planning to ramp it back up.
+I publish long-form essays on my [articles page](/blog/) (and by [newsletter](/newsletter/)), with shorter notes imported from [LinkedIn](https://www.linkedin.com/in/adrianmoreno/) kept in the [archive](/archive/). Public speaking has been quieter the last couple of years — small kid at home — and I'm planning to ramp it back up.
 
 ## Reading
 

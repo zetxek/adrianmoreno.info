@@ -5,18 +5,19 @@
     {{ partial "head.html" . }} {{ partial "head_custom.html" . }}
   </head>
 
-  <body tabindex="0" class="books-page">
+  <body class="books-page">
     {{ partial "header.html" . }}
 
     {{ $book_categories := slice "Engineering Management" "Organization design" "Software engineering and development" "Technical interview preparation" "Product, strategy and business" "Leadership" "Workplace and culture" "Biographies/company stories" "Psychology (cognitive, evolutionary, philosophy...)" "Society, world and future" "Sport & performance" "My reading list" }}
     {{ $book_category_acts := slice "No. 01" "No. 02" "No. 03" "No. 04" "No. 05" "No. 06" "No. 07" "No. 08" "No. 09" "No. 10" "No. 11" "Reading Queue" }}
 
+    <main>
     <section
       id="books"
       class="content-list section section--border-bottom rad-animation-group"
- aria-labelledby="books-title"
+      aria-labelledby="books-title"
     >
-      <h1 id="books-title" class="visually-hidden">{{ .Title }}</h1>
+      <h1 id="books-title" class="visually-hidden">{{ .Title | default "Books" }}</h1>
 
       {{ $featuredBooks := where site.RegularPages "Type" "book" }}
       {{ $featuredBooks = where $featuredBooks "Draft" false }}
@@ -66,9 +67,9 @@
 
       <div id="main-content" tabindex="-1" class="container-fluid px-4">
         <div class="container mb-4">
-        <p class="lead book-intro">📚 This is a <strong>list of the books that have made a dent on me</strong>, especially focused on non fiction. It represents the areas where I have an interest or a passion, either professionally, as a hobby, or intellectually. I have always wanted to have a "Recommendation list", and it's one of the common questions when discussing a topic that I found myself attracted to - as I will name drop or quote the book.
-        <br/>I have included only books that I have read - so I can have a chat about them, and the "wishlist" at the bottom.
-          <br/>If you see any book that could fit in the list and is missing - let me know! I'm very open to suggestions 👂</p>
+        <p class="lead book-intro">📚 This is a <strong>list of the books that have left a mark on me</strong>, focused especially on non-fiction. It reflects the areas I'm drawn to — professionally, as a hobby, or intellectually. People often ask for recommendations when a topic comes up, so I keep them all in one place.
+        <br/>I've included only books I've read — so I'm happy to chat about any of them — plus a wishlist at the bottom.
+        <br/>If you see a book that belongs on this list and is missing, let me know — I'm always open to suggestions 👂</p>
         </div>
 
         {{ $nonEmptyCategories := slice }}
@@ -108,6 +109,7 @@
         </div>
       </div>
     </section>
+    </main>
 
     {{ partial "footer.html" . }} {{ partial "base-foot.html" . }}
     <script src="{{ "js/books.js" | relURL }}" defer></script>

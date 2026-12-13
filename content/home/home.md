@@ -10,19 +10,18 @@ draft = false
     button_text="Read my writing"
     button_url="/blog/"
     button_icon="icon-table-list"
-    description="<p>I write about <strong>engineering economics</strong>, <strong>AI in real teams</strong>, and the <strong>human systems</strong> that make delivery work.</p><p>I'm VP of Technology at <a target='_blank' rel='noopener noreferrer' href='https://www.worksome.com/'>Worksome</a>, leading <strong>Product, Engineering, and Design</strong>. Before that, I was VP of Engineering at SumUp.</p><p class='text-body-secondary fs-6 mb-0'>Nearly two decades across Spain, the Netherlands and Denmark: IC, <a href='/experience/zadiasoftware/'>founder</a>, CTO, VP. <a href='/cv/cv-adrian-moreno.pdf'>Download my CV</a> · <a href='#work-with-me'>Work with me</a></p>"
+    description="<p>I write about <strong>engineering economics</strong>, <strong>AI in real teams</strong>, and the <strong>human systems</strong> that make delivery work.</p><p>I'm SVP Product & Engineering at <a target='_blank' rel='noopener noreferrer' href='https://www.worksome.com/'>Worksome</a>, leading <strong>Product, Engineering, and Design</strong>. Before that, I was VP of Engineering at SumUp.</p><p class='text-body-secondary fs-6 mb-0'>Nearly two decades across Spain, the Netherlands and Denmark: IC, <a href='/experience/zadiasoftware/'>founder</a>, CTO, SVP. <a href='/cv/cv-adrian-moreno.pdf'>Download my CV</a> · <a href='#work-with-me'>Work with me</a></p>"
     imgSrc="images/adrian@2x.jpg"
     imgScale="0.5" >}}
 
     {{< platform-links >}}
-        {{< link icon="square-facebook" url="https://facebook.com/zetxek" >}}
-        {{< link icon="square-twitter" url="https://twitter.com/zetxek" >}}
         {{< link icon="linkedin" url="https://www.linkedin.com/in/adrianmoreno/" >}}
         {{< link icon="square-github" url="https://github.com/zetxek" >}}
-        {{< link icon="x-twitter" url="https://twitter.com/zetxek" >}}
-        {{< link icon="instagram" url="https://www.instagram.com/zetxek/" >}}
         {{< link icon="bluesky" url="https://bsky.app/profile/zetxek.bsky.social" >}}
+        {{< link icon="x-twitter" url="https://twitter.com/zetxek" >}}
         {{< link icon="threads" url="https://www.threads.net/@zetxek" >}}
+        {{< link icon="instagram" url="https://www.instagram.com/zetxek/" >}}
+        {{< link icon="square-facebook" url="https://facebook.com/zetxek" >}}
     {{< /platform-links >}}
 
 {{< /showcase-section >}}
@@ -78,7 +77,7 @@ title=""
 intro_title="Experience"
 intro_description="Product, Engineering, and Design leadership across SaaS, fintech, e-commerce, and mobile - scaling tech strategy, teams, and GTM execution from early-stage startups to global scale-ups."
 button1_url="https://linkedin.com/in/adrianmoreno"
-button1_text="See in LinkedIn"
+button1_text="View on LinkedIn"
 button1_icon="icon-linkedin"
 button2_url="/cv/cv-adrian-moreno.pdf"
 button2_text="Download CV"
@@ -88,5 +87,5 @@ button3_url="/experience" >}}
 {{< stats-section title="More career detail" sectionId="career-detail" layout="list" >}}
 {{< stat value="+20%" label="monthly active users" >}}From a new product line at SumUp.{{< /stat >}}
 {{< stat value="+1000%" label="platform performance" >}}Re-platformed PHP to Go as CTO at Pocket Media.{{< /stat >}}
-{{< stat value="19 yrs" label="IC → founder → CTO → VP" >}}In Spain, the Netherlands and Denmark.{{< /stat >}}
+{{< stat value="19 yrs" label="IC → founder → CTO → SVP" >}}In Spain, the Netherlands and Denmark.{{< /stat >}}
 {{< /stats-section >}}

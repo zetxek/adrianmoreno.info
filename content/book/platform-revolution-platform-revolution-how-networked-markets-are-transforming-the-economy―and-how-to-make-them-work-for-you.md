@@ -1,5 +1,5 @@
 ---
-title: "Platform Revolution: Platform Revolution: How Networked Markets Are Transforming the Economy―and How to Make Them Work for You"
+title: "Platform Revolution: How Networked Markets Are Transforming the Economy―and How to Make Them Work for You"
 book_authors: ["Geoffrey G. Parker"]
 book_categories: ["Society, world and future"]
 year: 2016

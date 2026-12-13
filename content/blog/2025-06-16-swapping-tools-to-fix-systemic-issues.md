@@ -1,29 +1,17 @@
 +++
 title = "🔧 Swapping Tools to Fix Systemic Issues?"
+description = "Switching project management or dev tools won't fix broken processes. How to spot band-aid tool swaps and solve the systemic issue underneath."
 date = "2025-06-16T18:29:00Z"
 draft = false
 tags = ["linkedin", "imported", "article"]
 categories = ["Human Systems"]
 layout = "blog"
+originalURL = "https://www.linkedin.com/pulse/swapping-tools-fix-systemic-issues-adri%C3%A1n-moreno-pe%C3%B1a-apnof"
 originalDate = "June 16, 2025"
 contentHash = "34a5f141fe747ddbc2fb31a7b623ec698e892c5861ef8e1f34d5a4baee850709"
 +++
 
-
-
-
-
-
-
-
-
-
-![](https://media.licdn.com/mediaD4D12AQHC0sEs9UB7hg)
-
-## [🔧 Swapping Tools to Fix Systemic Issues?](https://www.linkedin.com/pulse/swapping-tools-fix-systemic-issues-adri%C3%A1n-moreno-pe%C3%B1a-apnof)
-
-
-### Nice Band-Aid. Too Bad the Patient’s Bleeding Internally.
+## Nice Band-Aid. Too Bad the Patient’s Bleeding Internally.
 
 If you're been in business enough, you have seen it before. Especially by new teams or colleagues, that need to prove themselves quick and make a mark: *“Our processes are broken! Quick—switch project management tool!”* *“Collaboration sucks? Swap the documentation platform!”* *“Quality’s down? NEW DEPLOYMENT TOOL. NOW.”*
 
@@ -33,7 +21,7 @@ If you're been in business enough, you have seen it before. Especially by new te
 
 ---
 
-### Why We Keep Falling for This
+## Why We Keep Falling for This
 
 1. **Tools feel like “progress”** (boards! integrations! dashboards!).
 2. **They’re tangible** (easier than fixing trust or educating a team on a topic).
@@ -43,7 +31,7 @@ Even a broken clock gives the correct time twice a day:
 > *A broken system optimizes brokenness - regardless of tools*
 ---
 
-### How to Actually Scratch the Surface
+## How to Actually Scratch the Surface
 
 *(Hint: leave that research of "best tool to do X" aside for a bit, dust your brain 🧠)*
 
@@ -75,5 +63,3 @@ Action speaks louder than words. **Show the change, lead by doing**. If the chan
 
 ---
 **Tools should ENABLE change - not ENGINEER it.** Stop polishing the wreckage, get your x-ray machine and go to the core of the issues.
-
-*Image credit: Microsoft Copilot. Prompt: "generate a horizontal image, for the quote "Nice Band-Aid. Too Bad the Patient’s Bleeding Internally". it should be in a comic strip style, with the text in the middle"*

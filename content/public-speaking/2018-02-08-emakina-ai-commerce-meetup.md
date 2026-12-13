@@ -1,6 +1,6 @@
 ---
 title: "Emakina.NL Meetup: A.I. for Commerce"
-type: ["meetup"]
+format: ["meetup"]
 date: 2018-02-08
 length: ""
 image: ""

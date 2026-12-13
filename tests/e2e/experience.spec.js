@@ -57,7 +57,7 @@ test.describe('Experience Page', () => {
     if (experienceCount >= 1) {
       const firstEntry = experienceEntries.nth(0);
       await expect(firstEntry.locator('.experience__date')).toHaveText('2025-present');
-      await expect(firstEntry.locator('.experience__title')).toHaveText('Head of Engineering → VP of Technology');
+      await expect(firstEntry.locator('.experience__title')).toHaveText('Head of Engineering → SVP Product & Engineering');
       await expect(firstEntry.locator('.experience__company')).toContainText('Worksome');
       await expect(firstEntry.locator('.experience__location')).toContainText('Copenhagen, Denmark');
     }
@@ -146,7 +146,7 @@ test.describe('Experience Page', () => {
     await page.goto('/experience');
 
     // Verify meta description
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /VP of Technology/);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /SVP Product & Engineering/);
 
     // Verify Open Graph meta tags
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Experience');

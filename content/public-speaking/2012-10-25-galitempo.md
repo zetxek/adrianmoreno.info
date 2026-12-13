@@ -1,6 +1,6 @@
 ---
 title: "🇪🇸 GaliTempo · Un cliente nativo de MeteoGalicia para iOS"
-type: []
+format: []
 date: 2012-10-25
 image: ""
 link: https://speakerdeck.com/zetxek/galitempo-un-cliente-nativo-de-meteogalicia-para-ios

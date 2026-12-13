@@ -1,110 +1,29 @@
-- id: title
-  translation: 'Adrián Moreno Peña · Desarrollador móvil y web, programador en general'
+## Header & Footer
+- id: "logo_text1"
+  translation: "Adrián"
 
-- id: seo-desc
-  translation: 'Professional website of Adrián Moreno, computer engineer based in Amsterdam, with experience in mobile and web development, AdTech industry, and working with a variety of clients and sectors.'
+- id: "logo_text2"
+  translation: "Moreno"
 
-- id: switch_lang
-  translation: English
+- id: "footer_notice"
+  translation: "© Adrián Moreno Peña · <a href=\"https://github.com/zetxek/adrianmoreno.info\">Código</a> y <a href=\"https://github.com/zetxek/adritian-free-hugo-theme\">tema en GitHub</a>."
 
-- id: lang_english
-  translation: English
-  
-- id: lang_spanish
-  translation: Español
+- id: "language"
+  translation: "Idioma"
 
-- id: skills
-  translation: Habilidades
+- id: "lang_english"
+  translation: "English"
 
-- id: resume
-  translation: CV
+- id: "lang_spanish"
+  translation: "Español"
 
-- id: contact
-  translation: Contacto
+## Homepage head title
+- id: "head_title"
+  translation: "Adrián Moreno Peña | Líder de Ingeniería y Producto (Copenhague)"
 
-- id: intro
-  translation: "Mi alias online es \"zetxek\", y este es mi CV online. Aquí puedes encontrar algunas de las cosas que he hecho, mi trayectoria profesional, contactar conmigo o encontarme en redes sociales."
+- id: "head_description"
+  translation: "SVP Product & Engineering en Worksome (Copenhague), liderando Producto, Ingeniería y Diseño. Escribo sobre economía de la ingeniería, IA en equipos y sistemas humanos."
 
-- id: welcome
-  translation: "Hola. Soy <strong>Adrián Moreno Peña</strong>."
-
-- id: know-how
-  translation: Qué se hacer?
-
-- id: pic-of-me
-  translation: Una foto de mi, Adrián Moreno
-
-- id: skills-title
-  translation: "Yo ❤ el software"
-
-- id: skills-subtitle
-  translation: "En particular, construir grandes apps y webs que los usuarios disfruten."
-
-- id: skill-1-title
-  translation: "Web"
-
-- id: skill-1-desc
-  translation: "HTML5, CSS3, Javascript, Javascript Frameworks (jQuery, jQuery UI, jQuery Mobile, MooTools, …), Content Management Systems (Wordpress, Drupal,…), e-Commerce Systems (Magento, OpenCart, VirtueMart, UberCart…)"
-
-- id: skill-2-title
-  translation: "Mobile"
-
-- id: skill-2-desc
-  translation: "Mobile web (HTML5, CSS & JS, Apache Cordova), native development (Java Android, Objetive-C iOS, Web techs for BB10…),	multi-platform frameworks (Titanium Appcelerator)."
-
-- id: skill-3-title
-  translation: "Un poco de todo!"
-
-- id: skill-3-desc
-  translation: "De todo relacionado con proyectos de software. Gestión de proyectos, agile development, administración de sistemas, devops, integración de software, migraciones de sistemas, prototipado y validación de modelos de negocio…"
-
-- id: skills-closing
-  translation: "Y, sobre todo, disfruto aprendiendo cosas nuevas y colaborando a crear un equipo autosuficiente."
-
-- id: go-download
-  translation: "Descarga mi CV"
-
-- id: resume-title
-  translation: "La razón de ser de esta web"
-
-- id: resume-desc
-  translation: "Descarga ya!"
-
-- id: resume-1-title
-  translation: "PDF (english)"
-
-- id: resume-1-desc
-  translation: "183 Kb, 2 páginas"
-
-- id: resume-2-title
-  translation: "PDF (en inglés, con cover lever)"
-
-- id: resume-2-desc
-  translation: "269 Kb, 3 páginas"
-
-- id: cta-title
-  translation: "Te he convencido ya de que soy el mejor para tu puesto?"
-
-- id: cta-action
-  translation: "Contacta conmigo!"
-
-- id: contact-title
-  translation: "Envíame un mensaje"
-
-- id: contact-subtitle
-  translation: "Quieres llamarme? Prefiero mail, pero este es mi teléfono: <a href=\"tel:+4531579827\">+4531579827</a>"
-
-- id: contact-send
-  translation: "Enviar"
-
-- id: contact-clear
-  translation: "Reiniciar"
-
-- id: social-title
-  translation: "Encuéntrame en redes sociales..."
-
-- id: copyright
-  translation: "Por cierto, el <a target='_blank' href='https://github.com/zetxek/adrianmoreno.info/'>código está disponible online</a>"
 ## Newsletter
 - id: "newsletter_title"
   translation: "Recibe los nuevos artículos por email"

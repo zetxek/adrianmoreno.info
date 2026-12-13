@@ -1,6 +1,6 @@
 ---
 title: "Tech Leaders Journal: How to balance independence and control within your organization"
-type: []
+format: []
 date: 2022-03-17
 length: 53min
 image: ""
@@ -23,5 +23,5 @@ During this episode, we explored topics such as:
 - The role of teaching and mentoring in fostering growth and development within a team
 - Strategies for balancing the needs of the individual with the needs of the larger organization
 
-Episode available also in [youtube with live video](https://www.youtube.com/watch?v=_o5XzIBtj0I).
+Episode also available on [YouTube with live video](https://www.youtube.com/watch?v=_o5XzIBtj0I).
 <!--more-->

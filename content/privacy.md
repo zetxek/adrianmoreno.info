@@ -16,8 +16,7 @@ If you subscribe, the following is stored:
 - a note that the signup came from **this website** rather than being imported
 
 No name, no location, no IP address, no profile built from your behaviour
-elsewhere. Resend additionally records whether you opened an email and whether you
-clicked a link in it.
+elsewhere.
 
 **Legal basis:** your consent (GDPR Art. 6(1)(a)), given by clicking the confirmation
 link in the email sent to you. You are not added to the list until you do.
@@ -25,8 +24,8 @@ link in the email sent to you. You are not added to the list until you do.
 **Processor:** [Resend](https://resend.com) stores the list and delivers the emails on
 my behalf, under a data processing agreement. Resend stores data in the United States;
 the transfer relies on Standard Contractual Clauses and the EU-U.S. Data Privacy
-Framework. Resend records whether an email was opened and whether links in it were
-clicked. I use that only to judge whether the newsletter is worth continuing.
+Framework. Resend also records whether an email was opened and whether links in it were
+clicked — I use that only to judge whether the newsletter is worth continuing.
 
 **Retention:** while you are subscribed. Unsubscribing marks your address as
 unsubscribed rather than erasing it — that record is what stops you being re-added
@@ -39,13 +38,15 @@ effect immediately. You can also email me.
 ## Contact form
 
 Messages sent through the contact form are delivered to my inbox by
-[Formspree](https://formspree.io). They contain whatever you chose to put in them. I
-keep them as long as the conversation is useful.
+[Formspree](https://formspree.io) (based in the United States, under Standard
+Contractual Clauses). They contain whatever you choose to put in them. I process them
+on the basis of your consent / legitimate interest in responding to your enquiry
+(GDPR Art. 6(1)(a) and (f)), and keep them only as long as the conversation is useful.
 
 ## Analytics
 
-The site uses Vercel Analytics, which counts page views without cookies and without
-building a profile of you.
+The site uses Vercel Analytics and Vercel Speed Insights, which measure page views and
+page performance without cookies and without building a profile of you.
 
 ## Your rights
 
