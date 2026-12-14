@@ -1,56 +1,64 @@
-{{ $slug := .File.ContentBaseName }}
-{{ $authors := "" }}
-{{ if isset .Params "book_authors" }}{{ $authors = delimit .Params.book_authors ", " }}{{ end }}
-{{ $coverURL := "" }}
-{{ with .Params.cover }}
-  {{ $coverURL = . }}
-  {{ with resources.Get (strings.TrimPrefix "/" .) }}
-    {{ $coverURL = (.Resize "400x webp q78 Lanczos").RelPermalink }}
-  {{ end }}
-{{ end }}
-<div class="col book-item">
+{{- $slug := .File.ContentBaseName -}}
+{{- $authors := "" -}}
+{{- if isset .Params "book_authors" }}{{ $authors = delimit .Params.book_authors ", " }}{{ end -}}
+{{- $categories := .Params.book_categories | default slice -}}
+{{- $catsAttr := delimit $categories "|" -}}
+{{- $isWishlist := in $categories "My reading list" -}}
+{{- $hasNote := gt (len (strings.TrimSpace .Plain)) 0 -}}
+{{- $searchBlob := lower (printf "%s %s %s %s" .Title $authors (delimit $categories " ") (.Plain | plainify)) -}}
+{{- $coverURL := "" -}}
+{{- with .Params.cover -}}
+  {{- $coverURL = . -}}
+  {{- with resources.Get (strings.TrimPrefix "/" .) -}}
+    {{- $coverURL = (.Resize "400x webp q80 Lanczos").RelPermalink -}}
+  {{- end -}}
+{{- end -}}
+<div
+  class="col book-item"
+  data-book-item
+  data-slug="{{ $slug }}"
+  data-featured="{{ if .Params.featured }}true{{ else }}false{{ end }}"
+  data-has-note="{{ if $hasNote }}true{{ else }}false{{ end }}"
+  data-wishlist="{{ if $isWishlist }}true{{ else }}false{{ end }}"
+  data-search="{{ $searchBlob }}"
+>
   <article class="book-card{{ if .Params.featured }} book-card--featured{{ end }}">
-    {{ if .Params.featured }}
-    <span class="book-badge">★ Selection</span>
-    {{ end }}
     <a
       href="{{ .RelPermalink }}"
       class="book-card-link"
       data-book-trigger
+      data-slug="{{ $slug }}"
       data-title="{{ .Title }}"
       data-authors="{{ $authors }}"
       data-cover="{{ $coverURL }}"
       data-goodreads="{{ .Params.link }}"
       data-year="{{ .Params.year }}"
+      data-categories="{{ $catsAttr }}"
+      data-featured="{{ if .Params.featured }}true{{ else }}false{{ end }}"
+      data-has-note="{{ if $hasNote }}true{{ else }}false{{ end }}"
     >
       <span class="book-cover-frame">
-        {{ partial "book-3d-cover.html" (dict "page" . "imgClass" "book-cover" "loading" "lazy" "showCta" true "width" 200 "sizes" "(max-width: 575px) 44vw, (max-width: 767px) 30vw, 190px") }}
+        {{ partial "book-3d-cover.html" (dict "page" . "imgClass" "book-cover" "loading" "lazy" "width" 220 "sizes" "(max-width: 575px) 44vw, (max-width: 767px) 30vw, (max-width: 991px) 23vw, 210px") }}
       </span>
       <span class="book-meta-text">
+        {{- if .Params.featured }}
+        <span class="book-badge">★ Selection</span>
+        {{- end }}
         <h3 class="book-title">{{ .Title }}</h3>
         {{- if $authors }}
         <p class="book-author">{{ $authors }}</p>
         {{- end }}
-        {{- if .Params.year }}
-        <time class="book-year" datetime="{{ .Params.year }}">{{ .Params.year }}</time>
-        {{- end }}
+        <span class="book-meta-foot">
+          {{- if .Params.year }}
+          <time class="book-year" datetime="{{ .Params.year }}">{{ .Params.year }}</time>
+          {{- end }}
+          {{- if $hasNote }}
+          <span class="book-note-cue">Note <span aria-hidden="true">&rarr;</span></span>
+          {{- else if $isWishlist }}
+          <span class="book-note-cue book-note-cue--queue">Queue</span>
+          {{- end }}
+        </span>
       </span>
-    </a>
-    <a
-      class="goodreads-link"
-      href="{{ .Params.link }}"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Search {{ .Title }} on Goodreads"
-      tabindex="-1"
-    >
-      <img
-        class="goodreads-search"
-        src="/img/goodreads.svg"
-        alt=""
-        width="20"
-        height="20"
-      />
     </a>
     <template class="book-detail-content-source">{{ .Content }}</template>
   </article>

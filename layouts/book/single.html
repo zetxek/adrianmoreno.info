@@ -12,18 +12,23 @@
     {{ $authors := "" }}
     {{ if isset .Params "book_authors" }}{{ $authors = delimit .Params.book_authors ", " }}{{ end }}
 
-    {{/* Deterministic reading order: same 12 categories, same order, as
-      layouts/book/list.html, with books within each category in list order.
+    {{/* Deterministic reading order: same 12 categories, same order, and same
+      descending-year sort within each category as layouts/book/list.html.
       A book listed under more than one category is keyed to the first of
       those categories (in this canonical order), matching where it first
       appears when reading the list page top to bottom. */}}
     {{ $book_categories := slice "Engineering Management" "Organization design" "Software engineering and development" "Technical interview preparation" "Product, strategy and business" "Leadership" "Workplace and culture" "Biographies/company stories" "Psychology (cognitive, evolutionary, philosophy...)" "Society, world and future" "Sport & performance" "My reading list" }}
 
     {{ $orderedEntries := slice }}
+    {{ $seenPermalinks := slice }}
     {{ range $book_categories }}
       {{ $cat := . }}
-      {{ range where (where site.RegularPages "Draft" false) "Params.book_categories" "intersect" (slice $cat) }}
-        {{ $orderedEntries = $orderedEntries | append (dict "page" . "category" $cat) }}
+      {{ $catBooks := where (where site.RegularPages "Draft" false) "Params.book_categories" "intersect" (slice $cat) }}
+      {{ range sort $catBooks "Params.year" "desc" }}
+        {{ if not (in $seenPermalinks .RelPermalink) }}
+          {{ $seenPermalinks = $seenPermalinks | append .RelPermalink }}
+          {{ $orderedEntries = $orderedEntries | append (dict "page" . "category" $cat) }}
+        {{ end }}
       {{ end }}
     {{ end }}
 
@@ -59,19 +64,28 @@
 
         <div id="main-content" tabindex="-1" class="row book-single-header gy-4">
           <div class="col-12 col-lg-4">
-            <div class="book-single-cover-frame">
-              {{ partial "book-3d-cover.html" (dict "page" . "imgClass" "book-single-cover" "loading" "eager" "showCta" false "flip" false "width" 280 "sizes" "(max-width: 304px) 92vw, 280px") }}
+            <div class="book-single-aside">
+              <div class="book-single-cover-frame">
+                {{ partial "book-3d-cover.html" (dict "page" . "imgClass" "book-single-cover" "loading" "eager" "width" 280 "sizes" "(max-width: 304px) 92vw, 280px") }}
+              </div>
             </div>
           </div>
           <div class="col-12 col-lg-8">
-            <p class="book-single-eyebrow">Book Note</p>
+            <div class="book-single-eyebrow-row">
+              <p class="book-single-eyebrow">Book Note</p>
+              {{ if .Params.featured }}
+              <span class="book-badge">★ Selection</span>
+              {{ end }}
+            </div>
             <h1 class="book-single-title">{{ .Title }}</h1>
-            {{ if $authors }}
-            <p class="book-single-authors">by {{ $authors }}</p>
-            {{ end }}
-            {{ if $year }}
-            <time class="book-single-year" datetime="{{ $year }}">{{ $year }}</time>
-            {{ end }}
+            <div class="book-single-meta-line">
+              {{ if $authors }}
+              <p class="book-single-authors">by {{ $authors }}</p>
+              {{ end }}
+              {{ if $year }}
+              <time class="book-single-year" datetime="{{ $year }}">{{ $year }}</time>
+              {{ end }}
+            </div>
             {{ if .Params.book_categories }}
             <p class="book-single-categories">
               {{ range .Params.book_categories }}
@@ -97,23 +111,27 @@
             </a>
             {{ end }}
             <div class="book-single-content">
+              {{- if gt (len (strings.TrimSpace .Plain)) 0 }}
               {{ .Content }}
+              {{- else }}
+              <p class="book-single-empty">Part of my reading shelf — notes coming soon.</p>
+              {{- end }}
             </div>
           </div>
         </div>
 
         {{ $related := slice }}
         {{ range .Params.book_categories }}
-          {{ $related = $related | append (where site.RegularPages "Params.book_categories" "intersect" (slice .)) }}
+          {{ $related = $related | append (where (where site.RegularPages "Draft" false) "Params.book_categories" "intersect" (slice .)) }}
         {{ end }}
         {{ $related = $related | uniq }}
         {{ $related = where $related "RelPermalink" "!=" .RelPermalink }}
         {{ if gt (len $related) 0 }}
-        <div class="row">
+        <div class="row book-related-section">
           <div class="col-12">
-            <h2 class="book-related-heading">Related books</h2>
-            <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 g-3 g-md-4 book-grid">
-              {{ range first 8 $related }}
+            <h2 class="book-related-heading">More on this shelf</h2>
+            <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 g-3 g-md-4 book-grid">
+              {{ range first 5 (sort $related "Params.year" "desc") }}
                 {{ .Render "summary" }}
               {{ end }}
             </div>

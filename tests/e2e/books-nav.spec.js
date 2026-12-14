@@ -38,3 +38,86 @@ test.describe('Books category nav', () => {
     expect(Math.abs((await page.evaluate(() => window.scrollY)) - target)).toBeLessThanOrEqual(1);
   });
 });
+
+test.describe('Books cinematic spotlight, search, and reading room', () => {
+  test('breadcrumb clears the fixed header and hero spotlight switches cleanly with decoded cover images', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/books/');
+
+    const clearance = await page.evaluate(() => {
+      const header = document.getElementById('header');
+      const crumb = document.querySelector('#breadcrumb-bar .breadcrumbs');
+      if (!header || !crumb) return null;
+      return crumb.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+    });
+    expect(clearance).not.toBeNull();
+    expect(clearance).toBeGreaterThanOrEqual(-2);
+
+    const picks = page.locator('[data-hero-pick]');
+    const totalPicks = await picks.count();
+    expect(totalPicks).toBeGreaterThan(5);
+
+    const thirdPick = picks.nth(2);
+    const expectedTitle = await thirdPick.getAttribute('data-title');
+    await thirdPick.click();
+
+    await expect(page.locator('[data-hero-title]')).toHaveText(expectedTitle);
+    await expect(page.locator('[data-hero-counter]')).toContainText('03 /');
+
+    // Guard against URL-encoded srcset strings failing to load when switching hero covers.
+    const heroImgLoaded = await page.evaluate(async () => {
+      const img = document.querySelector('.book-hero-poster img');
+      if (!img) return false;
+      if (!img.complete) {
+        await new Promise((resolve) => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        });
+      }
+      return img.complete && img.naturalWidth > 0;
+    });
+    expect(heroImgLoaded).toBe(true);
+
+    // Clicking "Read note" opens the spotlighted book directly in the reading room dialog.
+    await page.locator('[data-hero-cta]').click();
+    const modal = page.locator('.book-detail-modal');
+    await expect(modal).toHaveClass(/show/);
+    await expect(modal.locator('#book-detail-title')).toHaveText(expectedTitle);
+
+    // Next button / ArrowRight advances through the shelf inside the modal.
+    await page.keyboard.press('ArrowRight');
+    await expect(modal.locator('#book-detail-title')).not.toHaveText(expectedTitle);
+  });
+
+  test('search and filter toolbar narrows books live and resets cleanly', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/books/');
+
+    await page.locator('[data-book-filter="featured"]').click();
+    await expect(page.locator('#book-filter-status')).toBeVisible();
+    await expect(page.locator('#book-filter-status')).toContainText('15 books');
+
+    const search = page.locator('#book-search');
+    await search.fill('Tony Fadell');
+    await expect(page.locator('#book-filter-status')).toContainText('1 book');
+    await expect(page.locator('[data-book-item]:not([hidden]) .book-title')).toHaveText(['Build']);
+
+    await page.locator('[data-book-search-clear]').click();
+    await page.locator('[data-book-filter="all"]').click();
+    await expect(page.locator('#book-filter-status')).toBeHidden();
+    expect(await page.locator('[data-book-item]:not([hidden])').count()).toBeGreaterThanOrEqual(70);
+  });
+
+  test('single book cover column stays sticky beside long reviews on desktop', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/book/accelerate/');
+
+    const topBefore = await page.locator('.book-single-aside').evaluate((el) => el.getBoundingClientRect().top);
+    await page.evaluate(() => window.scrollTo({ top: 260, behavior: 'instant' }));
+    await page.waitForTimeout(100);
+    const topAfter = await page.locator('.book-single-aside').evaluate((el) => el.getBoundingClientRect().top);
+
+    expect(topBefore).toBeGreaterThan(50);
+    expect(topAfter).toBeGreaterThan(50);
+  });
+});
