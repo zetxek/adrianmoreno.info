@@ -5,10 +5,25 @@
     {{ partial "head.html" . }} {{ partial "head_custom.html" . }}
   </head>
 
-  <body>
+  <body class="books-page">
     {{ partial "header.html" . }}
 
     {{ $book_categories := slice "Engineering Management" "Organization design" "Software engineering and development" "Technical interview preparation" "Product, strategy and business" "Leadership" "Workplace and culture" "Biographies/company stories" "Psychology (cognitive, evolutionary, philosophy...)" "Society, world and future" "Sport & performance" "My reading list" }}
+    {{ $book_category_acts := slice "No. 01" "No. 02" "No. 03" "No. 04" "No. 05" "No. 06" "No. 07" "No. 08" "No. 09" "No. 10" "No. 11" "Reading Queue" }}
+
+    {{ $allBooks := where (where site.RegularPages "Type" "book") "Draft" false }}
+    {{ $totalCount := len $allBooks }}
+    {{ $notesCount := 0 }}
+    {{ range $allBooks }}
+      {{ if gt (len (strings.TrimSpace .Plain)) 0 }}
+        {{ $notesCount = add $notesCount 1 }}
+      {{ end }}
+    {{ end }}
+
+    {{ $featuredBooks := where $allBooks "Params.featured" true }}
+    {{ $featuredBooks = where $featuredBooks "Params.cover" "ne" nil }}
+    {{ $sortedFeatured := sort $featuredBooks "Params.year" "desc" }}
+    {{ $featuredCount := len $sortedFeatured }}
 
     <main>
     <section
@@ -16,37 +31,241 @@
       class="content-list section section--border-bottom rad-animation-group"
       aria-labelledby="books-title"
     >
+      <h1 id="books-title" class="visually-hidden">{{ .Title | default "Books" }}</h1>
+
+      {{ with $sortedFeatured }}
+      {{ $firstHero := index . 0 }}
+      {{ $heroAuthors := "" }}
+      {{ if isset $firstHero.Params "book_authors" }}{{ $heroAuthors = delimit $firstHero.Params.book_authors ", " }}{{ end }}
+      {{ $heroCat := "" }}
+      {{ with $firstHero.Params.book_categories }}{{ $heroCat = index . 0 }}{{ end }}
+      {{ $heroBackdropURL := "" }}
+      {{ $heroCoverRes := resources.Get (strings.TrimPrefix "/" $firstHero.Params.cover) }}
+      {{ with $heroCoverRes }}
+        {{ $blurred := (.Resize "96x webp q75") | images.Filter (images.GaussianBlur 10) }}
+        {{ $heroBackdropURL = $blurred.RelPermalink }}
+      {{ end }}
+      <div class="book-hero" data-book-hero>
+        {{/* Backdrop is blurred once at build time (96px webp + GaussianBlur),
+             so there is no runtime CSS blur and no upscaled blocky thumb. */}}
+        <div
+          class="book-hero-backdrop"
+          data-hero-backdrop
+          {{ with $heroBackdropURL }}style="background-image: url('{{ . }}');"{{ end }}
+          aria-hidden="true"
+        ></div>
+        <div class="book-hero-scrim" aria-hidden="true"></div>
+        <div class="container book-hero-inner">
+          <div class="book-hero-grid">
+            <div class="book-hero-stage">
+              <div class="book-hero-eyebrow-row">
+                <p class="book-hero-eyebrow">Books &middot; Official Selection</p>
+                <span class="book-hero-counter" data-hero-counter>01 / {{ printf "%02d" $featuredCount }}</span>
+              </div>
+              <div class="book-hero-frame">
+                <div class="book-hero-poster">
+                  {{ partial "book-3d-cover.html" (dict "page" $firstHero "imgClass" "book-cover" "loading" "eager" "width" 210 "sizes" "(max-width: 575px) 148px, 200px") }}
+                </div>
+                <div class="book-hero-info">
+                  <h2 class="book-hero-title" data-hero-title>{{ $firstHero.Title }}</h2>
+                  <p class="book-hero-meta">
+                    <span class="book-hero-authors" data-hero-authors{{ if not $heroAuthors }} hidden{{ end }}>{{ $heroAuthors }}</span>
+                    <span class="book-hero-meta-sep" data-hero-sep{{ if not (and $heroAuthors $firstHero.Params.year) }} hidden{{ end }} aria-hidden="true">&middot;</span>
+                    <span class="book-hero-year" data-hero-year{{ if not $firstHero.Params.year }} hidden{{ end }}>{{ $firstHero.Params.year }}</span>
+                  </p>
+                  {{ if $heroCat }}
+                  <a href="#{{ anchorize $heroCat }}" class="book-hero-cat" data-hero-cat>{{ $heroCat }}</a>
+                  {{ end }}
+                  <p class="book-hero-summary" data-hero-summary>{{ with $firstHero.Summary }}{{ . | plainify | truncate 210 }}{{ end }}</p>
+                  <div class="book-hero-actions">
+                    <a
+                      href="{{ $firstHero.RelPermalink }}"
+                      class="book-hero-cta"
+                      data-hero-cta
+                      data-hero-slug="{{ $firstHero.File.ContentBaseName }}"
+                    >Read note &rarr;</a>
+                    <a
+                      href="{{ $firstHero.Params.link }}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="book-hero-goodreads"
+                      data-hero-goodreads
+                      {{ if not $firstHero.Params.link }}hidden{{ end }}
+                    >Find on Goodreads</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="book-hero-rail" aria-label="Featured selections">
+              <div class="book-hero-rail-head">
+                <p class="book-hero-rail-title">Featured Shelf <span class="book-hero-rail-sub">({{ $featuredCount }} selections)</span></p>
+                <div class="book-hero-rail-controls">
+                  <button type="button" class="book-hero-step" data-hero-step="-1" aria-label="Previous featured book">&lsaquo;</button>
+                  <button type="button" class="book-hero-step" data-hero-step="1" aria-label="Next featured book">&rsaquo;</button>
+                </div>
+              </div>
+              <div class="book-hero-rail-track" data-hero-track>
+                {{ range $idx, $fb := $sortedFeatured }}
+                {{ $fbAuthors := "" }}
+                {{ if isset $fb.Params "book_authors" }}{{ $fbAuthors = delimit $fb.Params.book_authors ", " }}{{ end }}
+                {{ $fbCat := "" }}
+                {{ with $fb.Params.book_categories }}{{ $fbCat = index . 0 }}{{ end }}
+                {{ $fbRes := resources.Get (strings.TrimPrefix "/" $fb.Params.cover) }}
+                {{ $fbCover1x := $fb.Params.cover | relURL }}
+                {{ $fbCover1xW := 210 }}
+                {{ $fbCover2x := $fbCover1x }}
+                {{ $fbCover2xW := 420 }}
+                {{ $fbThumb1x := $fbCover1x }}
+                {{ $fbThumb2x := $fbCover1x }}
+                {{ $fbBackdrop := "" }}
+                {{ with $fbRes }}
+                  {{ $w1 := 210 }}{{ if lt .Width $w1 }}{{ $w1 = .Width }}{{ end }}
+                  {{ $w2 := 420 }}{{ if lt .Width $w2 }}{{ $w2 = .Width }}{{ end }}
+                  {{ $c1 := .Resize (printf "%dx webp q80 Lanczos" $w1) }}
+                  {{ $c2 := .Resize (printf "%dx webp q80 Lanczos" $w2) }}
+                  {{ $t1 := .Resize "68x webp q78 Lanczos" }}
+                  {{ $t2 := .Resize "136x webp q78 Lanczos" }}
+                  {{ $bd := (.Resize "96x webp q75") | images.Filter (images.GaussianBlur 10) }}
+                  {{ $fbCover1x = $c1.RelPermalink }}
+                  {{ $fbCover1xW = $c1.Width }}
+                  {{ $fbCover2x = $c2.RelPermalink }}
+                  {{ $fbCover2xW = $c2.Width }}
+                  {{ $fbThumb1x = $t1.RelPermalink }}
+                  {{ $fbThumb2x = $t2.RelPermalink }}
+                  {{ $fbBackdrop = $bd.RelPermalink }}
+                {{ end }}
+                <button
+                  type="button"
+                  class="book-hero-pick{{ if eq $idx 0 }} is-active{{ end }}"
+                  data-hero-pick
+                  data-index="{{ $idx }}"
+                  data-slug="{{ $fb.File.ContentBaseName }}"
+                  data-title="{{ $fb.Title }}"
+                  data-authors="{{ $fbAuthors }}"
+                  data-year="{{ $fb.Params.year }}"
+                  data-cat="{{ $fbCat }}"
+                  data-cat-href="#{{ anchorize $fbCat }}"
+                  data-summary="{{ with $fb.Summary }}{{ . | plainify | truncate 210 }}{{ end }}"
+                  data-href="{{ $fb.RelPermalink }}"
+                  data-goodreads="{{ $fb.Params.link }}"
+                  data-cover-1x="{{ $fbCover1x }}"
+                  data-cover-1x-w="{{ $fbCover1xW }}"
+                  data-cover-2x="{{ $fbCover2x }}"
+                  data-cover-2x-w="{{ $fbCover2xW }}"
+                  data-backdrop="{{ $fbBackdrop }}"
+                  aria-label="Spotlight {{ $fb.Title }}"
+                  aria-pressed="{{ if eq $idx 0 }}true{{ else }}false{{ end }}"
+                >
+                  <img
+                    src="{{ $fbThumb1x }}"
+                    srcset="{{ $fbThumb1x }} 1x, {{ $fbThumb2x }} 2x"
+                    alt=""
+                    width="68"
+                    height="102"
+                    loading="{{ if lt $idx 6 }}eager{{ else }}lazy{{ end }}"
+                    decoding="async"
+                  />
+                </button>
+                {{ end }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {{ end }}
 
       <div id="main-content" tabindex="-1" class="container-fluid px-4">
-        <div class="container mb-4">
-          <h1 id="books-title" class="mb-3">{{ .Title | default "Books" }}</h1>
-          <p class="lead">📚 This is a <strong>list of the books that have left a mark on me</strong>, focused especially on non-fiction. It reflects the areas I'm drawn to — professionally, as a hobby, or intellectually. People often ask for recommendations when a topic comes up, so I keep them all in one place.
-          <br/>I've included only books I've read — so I'm happy to chat about any of them — plus a wishlist at the bottom.
-          <br/>If you see a book that belongs on this list and is missing, let me know — I'm always open to suggestions 👂</p>
+        <div class="container book-header-band">
+          <div class="book-intro-grid">
+            <p class="lead book-intro">📚 This is a <strong>list of the books that have left a mark on me</strong>, focused especially on non-fiction. It reflects the areas I'm drawn to — professionally, as a hobby, or intellectually. People often ask for recommendations when a topic comes up, so I keep them all in one place.
+            <br/>I've included only books I've read — so I'm happy to chat about any of them — plus a wishlist at the bottom.
+            <br/>If you see a book that belongs on this list and is missing, let me know — I'm always open to suggestions 👂</p>
+
+            <div class="book-toolbar" data-book-toolbar>
+              <div class="book-search-wrap">
+                <svg class="book-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                  type="search"
+                  id="book-search"
+                  class="book-search-input"
+                  placeholder="Search {{ $totalCount }} books, authors, or notes…"
+                  aria-label="Search books by title, author, category, or note"
+                  autocomplete="off"
+                />
+                <kbd class="book-search-kbd" aria-hidden="true">/</kbd>
+                <button
+                  type="button"
+                  class="book-search-clear"
+                  data-book-search-clear
+                  aria-label="Clear search"
+                  hidden
+                >&times;</button>
+              </div>
+              <div class="book-filter-bar" role="group" aria-label="Filter shelf">
+                <button type="button" class="book-filter-chip is-active" data-book-filter="all" aria-pressed="true">
+                  All <span class="book-filter-count">{{ $totalCount }}</span>
+                </button>
+                <button type="button" class="book-filter-chip" data-book-filter="featured" aria-pressed="false">
+                  ★ Selections <span class="book-filter-count">{{ $featuredCount }}</span>
+                </button>
+                <button type="button" class="book-filter-chip" data-book-filter="notes" aria-pressed="false">
+                  With notes <span class="book-filter-count">{{ $notesCount }}</span>
+                </button>
+              </div>
+              <p class="book-filter-status" id="book-filter-status" aria-live="polite" hidden></p>
+            </div>
+          </div>
         </div>
 
-        <nav class="book-nav" id="book-nav" aria-label="Book categories">
-          <ul class="book-nav-list">
-            {{ range $book_categories }}
-            <li class="book-nav-item">
-              <a class="book-nav-link" href="#{{ anchorize . }}">{{ . }}</a>
-            </li>
-            {{ end }}
-          </ul>
-        </nav>
+        {{ $nonEmptyCategories := slice }}
+        {{ range $i, $cat := $book_categories }}
+        {{ $books := where (where site.RegularPages "Draft" false) "Params.book_categories" "intersect" (slice $cat) }}
+        {{ with $books }}
+        {{ $nonEmptyCategories = $nonEmptyCategories | append (dict "cat" $cat "act" (index $book_category_acts $i) "books" .) }}
+        {{ end }}
+        {{ end }}
+
+        <div class="container book-nav-shell">
+          <nav class="book-nav" id="book-nav" aria-label="Book categories">
+            <button type="button" class="book-nav-arrow book-nav-arrow--prev" data-nav-scroll="-1" tabindex="-1" aria-hidden="true">&lsaquo;</button>
+            <ul class="book-nav-list">
+              {{ range $nonEmptyCategories }}
+              <li class="book-nav-item" data-nav-cat="{{ anchorize .cat }}">
+                <a class="book-nav-link" href="#{{ anchorize .cat }}">
+                  <span class="book-nav-label">{{ .cat }}</span>
+                  <span class="book-nav-count" data-nav-count>{{ len .books }}</span>
+                </a>
+              </li>
+              {{ end }}
+            </ul>
+            <button type="button" class="book-nav-arrow book-nav-arrow--next" data-nav-scroll="1" tabindex="-1" aria-hidden="true">&rsaquo;</button>
+          </nav>
+        </div>
 
         <div class="container book-categories">
-          {{ range $book_categories }}
-          <div class="book-section mb-5">
-            <h2 id="{{ anchorize . }}" class="book-category">
-              <a href="#{{ anchorize . }}" class="book-category-anchor">
-                <span class="icon">🔗</span> {{ . }}
+          <div class="book-empty-state" id="book-empty-state" hidden>
+            <p class="book-empty-title">No books match those filters.</p>
+            <button type="button" class="book-empty-reset" data-book-filter-reset>Reset search &amp; filters</button>
+          </div>
+
+          {{ range $nonEmptyCategories }}
+          <div
+            class="book-section mb-5{{ if eq .cat "My reading list" }} book-section--wishlist{{ end }}"
+            data-book-section="{{ anchorize .cat }}"
+          >
+            <h2 id="{{ anchorize .cat }}" class="book-category">
+              <a href="#{{ anchorize .cat }}" class="book-category-anchor">
+                <span class="book-category-eyebrow">{{ .act }} &middot; <span data-section-count>{{ len .books }}</span> {{ if eq (len .books) 1 }}book{{ else }}books{{ end }}</span>
+                <span class="book-category-title">{{ .cat }} <span class="icon" aria-hidden="true">#</span></span>
               </a>
             </h2>
-            <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 row-cols-xl-6 g-3 g-md-4 book-grid">
-              {{ $books := where (where site.RegularPages "Draft" false) "Params.book_categories" "intersect" (slice . ) }}
-              {{ range sort $books "Params.year" "desc" }}
-                {{ .Render "summary"}}
+            <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 g-3 g-md-4 book-grid">
+              {{ range sort .books "Params.year" "desc" }}
+                {{ .Render "summary" }}
               {{ end }}
             </div>
           </div>
