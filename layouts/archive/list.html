@@ -4,7 +4,7 @@
     <header class="blog-intro mb-5">
       <h1 id="archive-title" class="mb-3">{{ .Title }}</h1>
       {{ with .Content }}<div class="lead blog-intro-copy">{{ . }}</div>{{ end }}
-      {{ with .Params.description }}<div class="lead blog-intro-copy">{{ . }}</div>{{ end }}
+      {{ with .Description }}<div class="lead blog-intro-copy">{{ . }}</div>{{ end }}
     </header>
 
     {{/* Short posts: everything tagged "share" - the LinkedIn imports kept out of the blog listing. */}}
