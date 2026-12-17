@@ -20,7 +20,11 @@
 @import "bootstrap/modal";
 @import "bootstrap/close";
 
-$book-accent: #478079;
+// Matches the theme's primary (`--bs-primary`), which moved from #478079 to
+// #41766f in v1.14.1 (#689). #478079 on the 10 % tint used by the category
+// badges was 4.01:1 (below the 4.5:1 AA floor for their 12.8px text);
+// #41766f on the same tint measures 4.56:1.
+$book-accent: #41766f;
 
 // ---------------------------------------------------------------------------
 // Sticky category navigation
@@ -142,7 +146,7 @@ $book-accent: #478079;
     background: $book-accent;
     color: #fff;
     border-color: $book-accent;
-    box-shadow: 0 4px 10px -3px rgba(71, 128, 121, 0.55);
+    box-shadow: 0 4px 10px -3px rgba(65, 118, 111, 0.55);
   }
 
   &:focus-visible {
@@ -854,7 +858,7 @@ $book-accent: #478079;
   height: auto;
   padding: 0.4rem 0.9rem;
   border-radius: 999px;
-  background: rgba(71, 128, 121, 0.1);
+  background: rgba(65, 118, 111, 0.1);
   color: $book-accent;
   font-size: 0.85rem;
   font-weight: 600;
@@ -957,7 +961,7 @@ $book-accent: #478079;
   font-size: 0.8rem;
   padding: 0.3rem 0.8rem;
   border-radius: 999px;
-  background: rgba(71, 128, 121, 0.1);
+  background: rgba(65, 118, 111, 0.1);
   color: $book-accent;
   text-decoration: none;
 
@@ -1303,7 +1307,7 @@ a.book-detail-goodreads {
   .book-detail-goodreads,
   .book-detail-permalink,
   .book-single-category {
-    background: rgba(71, 128, 121, 0.25);
+    background: rgba(65, 118, 111, 0.25);
     color: #fff;
 
     &:hover,
