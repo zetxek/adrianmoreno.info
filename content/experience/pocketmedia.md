@@ -17,7 +17,7 @@ cvDuration: "2015-17"
 cvContext: "Mobile advertising agency · Startup, ~25 FTE"
 companyUrl: "https://www.pocketmedia.mobi/"
 ---
-### First time leading a multi-cultural team
+## First time leading a multi-cultural team
 
 At Pocket Media I led the tech team of the company, in a process of product creation and launch to market. I was a member of the management team of the company, and led a tech org of up to 15 FTE, in charge of hiring, role definition, and performance management.
 
