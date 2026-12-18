@@ -16,7 +16,7 @@ cvDuration: "2017-19"
 cvContext: "Digital agency · Salesforce ecosystem, ~250 FTE"
 companyUrl: "https://www.emakina.com/"
 ---
-### Agency-life
+## Agency-life
 
 Emakina.NL is a digital agency with a strong focus in e-commerce and enterprise content management systems. Emakina.NL is a [strategic solution partner for Salesforce Commerce Cloud](https://blog.emakina.com/2017/06/20/emakina-salesforce-commerce-cloud-partner/), and also has experience in cross-cloud solutions across the Salesforce ecosystem.
 
