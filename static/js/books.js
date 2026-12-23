@@ -13,6 +13,11 @@
   }
 
   syncHeaderOffset();
+  // The header animates its height on scroll, so a scroll handler alone reads a
+  // value from mid-animation.
+  if (header && window.ResizeObserver) {
+    new ResizeObserver(function () { syncHeaderOffset(); }).observe(header, { box: 'border-box' });
+  }
 
   // ---------------------------------------------------------------------------
   // 3D Hardcover Covers: spine color sampling + pointer-tracked 3D tilt & sheen
@@ -141,11 +146,13 @@
   // ---------------------------------------------------------------------------
   var nav = document.getElementById('book-nav');
   var refreshNavAfterFilter = function () {};
+  var lastJumpId = null;
   var scrollToCategoryHash = function (hash) {
     if (!hash || hash.charAt(0) !== '#') return false;
     var targetId = hash.slice(1);
     var target = document.getElementById(targetId);
     if (!target) return false;
+    lastJumpId = targetId;
     var headerH = header ? header.getBoundingClientRect().height : 0;
     var navH = nav ? nav.getBoundingClientRect().height : 0;
     var top = target.getBoundingClientRect().top + window.pageYOffset - (headerH + navH + 18);
@@ -200,6 +207,7 @@
       syncHeaderOffset(headerRect);
       if (shouldPin) {
         pin(navRect);
+        nav.style.setProperty('--book-nav-inset', spacer.getBoundingClientRect().left + 'px');
       } else {
         unpin();
       }
@@ -272,6 +280,12 @@
         if (visibleHeads[i].getBoundingClientRect().top <= line) candidate = visibleHeads[i];
         else break;
       }
+      // Small categories share a row, so their headings are level: prefer the
+      // one the reader jumped to, else the first.
+      var level = visibleHeads.filter(function (h) {
+        return Math.abs(h.getBoundingClientRect().top - candidate.getBoundingClientRect().top) < 2;
+      });
+      candidate = level.filter(function (h) { return h.id === lastJumpId; })[0] || level[0];
       if (candidate && candidate.id !== currentSpyId) {
         currentSpyId = candidate.id;
         setActivePill(currentSpyId);
@@ -731,6 +745,7 @@
     var heroCat = hero.querySelector('[data-hero-cat]');
     var heroSummary = hero.querySelector('[data-hero-summary]');
     var heroCta = hero.querySelector('[data-hero-cta]');
+    var heroLive = hero.querySelector('[data-hero-live]');
     var heroGoodreads = hero.querySelector('[data-hero-goodreads]');
     var heroIndex = 0;
 
@@ -775,6 +790,7 @@
 
       if (heroCounter) heroCounter.textContent = pad2(heroIndex + 1) + ' / ' + pad2(picks.length);
       if (heroTitle) heroTitle.textContent = title;
+      if (heroLive) heroLive.textContent = 'Spotlight: ' + title + (authors ? ' by ' + authors : '');
       if (heroAuthors) {
         heroAuthors.textContent = authors;
         heroAuthors.hidden = !authors;
@@ -862,6 +878,15 @@
     var resetBtn = document.querySelector('[data-book-filter-reset]');
     var sections = Array.prototype.slice.call(document.querySelectorAll('[data-book-section]'));
     var activeFilter = 'all';
+    var wasFiltered = false;
+
+    // The results sit below the hero and intro: when filtering starts, move the
+    // toolbar up under the header so the first results are on screen.
+    function revealResults() {
+      var top = toolbar.getBoundingClientRect().top - getHeaderRect().bottom - 16;
+      if (top <= 0) return;
+      window.scrollBy({ top: top, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
 
     function applyFilters() {
       var query = searchInput ? searchInput.value.trim().toLowerCase() : '';
@@ -913,6 +938,9 @@
 
         var secCountEl = section.querySelector('[data-section-count]');
         if (secCountEl) secCountEl.textContent = String(sectionVisible);
+        var secNounEl = section.querySelector('[data-section-noun]');
+        if (secNounEl) secNounEl.textContent = sectionVisible === 1 ? 'book' : 'books';
+        section.classList.toggle('book-section--compact', sectionVisible <= 2);
 
         if (nav && catSlug) {
           var navItem = nav.querySelector('[data-nav-cat="' + catSlug + '"]');
@@ -926,7 +954,11 @@
 
       var isFiltered = activeFilter !== 'all' || terms.length > 0;
       if (statusEl) {
-        if (isFiltered && uniqueCount > 0) {
+        if (!isFiltered) {
+          statusEl.textContent = '';
+        } else if (uniqueCount === 0) {
+          statusEl.textContent = 'No books match';
+        } else {
           statusEl.textContent =
             'Showing ' +
             uniqueCount +
@@ -934,9 +966,6 @@
             ' across ' +
             visibleSectionCount +
             (visibleSectionCount === 1 ? ' category' : ' categories');
-          statusEl.hidden = false;
-        } else {
-          statusEl.hidden = true;
         }
       }
 
@@ -945,6 +974,8 @@
       }
 
       refreshNavAfterFilter();
+      if (isFiltered && !wasFiltered) revealResults();
+      wasFiltered = isFiltered;
     }
 
     filterBtns.forEach(function (btn) {

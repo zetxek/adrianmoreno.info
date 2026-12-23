@@ -46,6 +46,7 @@
         {{ $heroBackdropURL = $blurred.RelPermalink }}
       {{ end }}
       <div class="book-hero" data-book-hero>
+        <p class="visually-hidden" data-hero-live aria-live="polite"></p>
         {{/* Backdrop is blurred once at build time (96px webp + GaussianBlur),
              so there is no runtime CSS blur and no upscaled blocky thumb. */}}
         <div
@@ -178,9 +179,7 @@
       <div id="main-content" tabindex="-1" class="container-fluid px-4">
         <div class="container book-header-band">
           <div class="book-intro-grid">
-            <p class="lead book-intro">📚 This is a <strong>list of the books that have left a mark on me</strong>, focused especially on non-fiction. It reflects the areas I'm drawn to — professionally, as a hobby, or intellectually. People often ask for recommendations when a topic comes up, so I keep them all in one place.
-            <br/>I've included only books I've read — so I'm happy to chat about any of them — plus a wishlist at the bottom.
-            <br/>If you see a book that belongs on this list and is missing, let me know — I'm always open to suggestions 👂</p>
+            <p class="lead book-intro">📚 The <strong>books that have left a mark on me</strong>, mostly non-fiction. I've read all of them, so I'm happy to chat about any — plus a wishlist at the bottom. If one is missing, let me know 👂</p>
 
             <div class="book-toolbar" data-book-toolbar>
               <div class="book-search-wrap">
@@ -216,7 +215,7 @@
                   With notes <span class="book-filter-count">{{ $notesCount }}</span>
                 </button>
               </div>
-              <p class="book-filter-status" id="book-filter-status" aria-live="polite" hidden></p>
+              <p class="book-filter-status" id="book-filter-status" aria-live="polite"></p>
             </div>
           </div>
         </div>
@@ -254,12 +253,12 @@
 
           {{ range $nonEmptyCategories }}
           <div
-            class="book-section mb-5{{ if eq .cat "My reading list" }} book-section--wishlist{{ end }}"
+            class="book-section mb-5{{ if le (len .books) 2 }} book-section--compact{{ end }}{{ if eq .cat "My reading list" }} book-section--wishlist{{ end }}"
             data-book-section="{{ anchorize .cat }}"
           >
             <h2 id="{{ anchorize .cat }}" class="book-category">
               <a href="#{{ anchorize .cat }}" class="book-category-anchor">
-                <span class="book-category-eyebrow">{{ .act }} &middot; <span data-section-count>{{ len .books }}</span> {{ if eq (len .books) 1 }}book{{ else }}books{{ end }}</span>
+                <span class="book-category-eyebrow">{{ .act }} &middot; <span data-section-count>{{ len .books }}</span> <span data-section-noun>{{ if eq (len .books) 1 }}book{{ else }}books{{ end }}</span></span>
                 <span class="book-category-title">{{ .cat }} <span class="icon" aria-hidden="true">#</span></span>
               </a>
             </h2>

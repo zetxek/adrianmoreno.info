@@ -196,10 +196,37 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
   align-items: center;
   gap: 2.25rem;
 
+  // Phones: small cover beside title/author/category, summary and actions below.
   @media (max-width: 575.98px) {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.35rem;
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    gap: 0 1.35rem;
+
+    .book-hero-info {
+      display: contents;
+    }
+
+    .book-hero-poster {
+      grid-row: 1 / span 3;
+    }
+
+    .book-hero-title,
+    .book-hero-meta,
+    .book-hero-cat {
+      grid-column: 2;
+      justify-self: start;
+    }
+
+    .book-hero-summary,
+    .book-hero-actions {
+      grid-column: 1 / -1;
+    }
+
+    .book-hero-summary {
+      margin-top: 1.1rem;
+    }
   }
 }
 
@@ -216,8 +243,7 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
   }
 
   @media (max-width: 575.98px) {
-    width: 148px;
-    margin: 0 auto;
+    width: 104px;
   }
 }
 
@@ -445,7 +471,7 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
   aspect-ratio: 2 / 3;
   overflow: hidden;
   cursor: pointer;
-  opacity: 0.68;
+  opacity: 0.88;
   box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.6);
   transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 
@@ -463,7 +489,7 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
 
   &:hover,
   &:focus-visible {
-    opacity: 0.96;
+    opacity: 1;
     transform: translateY(-2px);
   }
 
@@ -496,6 +522,10 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
   @media (max-width: 991.98px) {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
+
+    .book-toolbar {
+      order: -1;
+    }
   }
 }
 
@@ -669,6 +699,10 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
   font-size: 0.78rem;
   color: var(--cinema-accent-fg);
   font-weight: 600;
+
+  &:empty {
+    margin: 0;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -702,9 +736,8 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
     border-radius: 0;
     border-width: 0 0 1px;
     margin-bottom: 0;
-    // Interpolated because CI compiles with LibSass, whose built-in
-    // max() rejects calc(). Same for the other max() calls below.
-    padding: 0.4rem #{"max(1rem, calc((100vw - 1280px) / 2 + 1rem))"};
+    // books.js sets the inset to the left edge of the in-flow nav's column.
+    padding: 0.4rem var(--book-nav-inset, 1rem);
     background: var(--cinema-bg-1);
     box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.22);
   }
@@ -738,12 +771,12 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
   }
 
   &.is-pinned::before {
-    left: #{"max(0.5rem, calc((100vw - 1280px) / 2 + 0.5rem))"};
+    left: var(--book-nav-inset, 1rem);
     border-radius: 0;
   }
 
   &.is-pinned::after {
-    right: #{"max(0.5rem, calc((100vw - 1280px) / 2 + 0.5rem))"};
+    right: var(--book-nav-inset, 1rem);
     border-radius: 0;
   }
 
@@ -786,11 +819,11 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
   }
 
   .book-nav.is-pinned &--prev {
-    left: #{"max(0.75rem, calc((100vw - 1280px) / 2 + 0.75rem))"};
+    left: var(--book-nav-inset, 1rem);
   }
 
   .book-nav.is-pinned &--next {
-    right: #{"max(0.75rem, calc((100vw - 1280px) / 2 + 0.75rem))"};
+    right: var(--book-nav-inset, 1rem);
   }
 
   &:hover {
@@ -825,16 +858,24 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
   gap: 0.45rem;
   list-style: none;
   margin: 0;
-  padding: 0 0.25rem;
   -ms-overflow-style: none;
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
     display: none;
   }
+
+  // Outranks the theme's `ul` indent.
+  .book-nav & {
+    padding: 0;
+  }
 }
 
 .book-nav-list .book-nav-item {
+  // The theme's list spacing would push the pills off-centre.
+  margin: 0;
+  padding: 0;
+
   &::before {
     content: none;
     display: none;
@@ -937,6 +978,41 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
   &:hover {
     background: lighten($book-accent, 7%);
   }
+}
+
+// Sections of one or two books take half the row on wide screens, so small
+// neighbours sit side by side. The gap equals the card grid's gutter (g-md-4),
+// which makes 40% of a half row exactly one column of the five-column grid.
+.book-categories {
+  @media (min-width: 1200px) {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+  }
+}
+
+.book-section {
+  @media (min-width: 1200px) {
+    flex: 0 0 100%;
+    min-width: 0;
+
+    &--compact {
+      flex-basis: calc(50% - 0.75rem);
+
+      .book-item {
+        flex: 0 0 40%;
+        width: 40%;
+      }
+    }
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.book-empty-state {
+  flex: 0 0 100%;
 }
 
 .book-category {
@@ -2100,9 +2176,15 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
     transition: none;
   }
 
+  // Shadow only while a panel is being pulled in: parked just off-screen, it
+  // would still smudge the viewport edge.
   .book-pager-card {
     border: none;
-    box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.5);
+    box-shadow: none;
+  }
+
+  &.is-tracking .book-pager-card {
+    box-shadow: 0 0 32px rgba(0, 0, 0, 0.5);
   }
 }
 
@@ -2121,7 +2203,6 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
 
   .book-pager-card {
     border-radius: 0 0 12px 12px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
   }
 }
 
