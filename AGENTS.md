@@ -109,6 +109,11 @@ npm run test:e2e:install   # Install Playwright browsers
 - Emails are rendered by the `email` Hugo output format
   (`layouts/blog/single.email.html`). The Resend unsubscribe merge tag must be written
   `{{ "{{{RESEND_UNSUBSCRIBE_URL}}}" | safeHTML }}` — Hugo also parses `{{{ }}}`.
+- `/api/confirm` subscribes only on POST. GET shows a button, because mail scanners
+  open links. `/api/subscribe` never re-creates an existing contact: creation writes
+  `unsubscribed: true`.
+- `scripts/newsletter/remind.mjs` emails the owner when a draft is created, then daily
+  until Resend reports no drafts. It needs the `NEWSLETTER_REMINDER_TO` secret.
 - Preview without sending: `npm run newsletter:dry-run`.
 - Processor record and GDPR position: `docs/legal/resend.md`.
 

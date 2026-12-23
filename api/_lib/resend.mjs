@@ -49,6 +49,21 @@ async function request(path, { method = 'POST', body, apiKey }) {
   return parsed;
 }
 
+/** @returns {Promise<object|null>} the stored contact, or null if there is none. */
+export async function getContact({ email, apiKey }) {
+  try {
+    return await request(`/contacts/${encodeURIComponent(email)}`, { method: 'GET', apiKey });
+  } catch (err) {
+    if (err.status === 404) return null;
+    throw err;
+  }
+}
+
+/** The account's broadcasts, each with a `status` ("draft", "sent", ...). */
+export function listBroadcasts({ apiKey }) {
+  return request('/broadcasts?limit=100', { method: 'GET', apiKey });
+}
+
 /**
  * Create a contact already inside the segment but globally unsubscribed.
  *

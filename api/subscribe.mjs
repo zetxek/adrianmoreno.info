@@ -1,5 +1,5 @@
 import { signToken, normalizeEmail } from './_lib/token.mjs';
-import { createPendingContact, sendEmail } from './_lib/resend.mjs';
+import { getContact, createPendingContact, sendEmail } from './_lib/resend.mjs';
 import { confirmationEmail } from './_lib/emails.mjs';
 import { siteOrigin, isAllowedOrigin } from './_lib/origin.mjs';
 import { requireEnv } from './_lib/env.mjs';
@@ -49,11 +49,17 @@ export default async function handler(req, res) {
     // them one redeploy at a time.
     const env = requireEnv(REQUIRED_ENV);
 
-    await createPendingContact({
-      email,
-      segmentId: env.RESEND_SEGMENT_ID,
-      apiKey: env.RESEND_API_KEY,
-    });
+    // Creating writes `unsubscribed: true`, and Resend does not document what
+    // that does to an address it already has. Never risk switching off an active
+    // subscriber: known addresses only get a fresh confirmation email.
+    const existing = await getContact({ email, apiKey: env.RESEND_API_KEY });
+    if (!existing) {
+      await createPendingContact({
+        email,
+        segmentId: env.RESEND_SEGMENT_ID,
+        apiKey: env.RESEND_API_KEY,
+      });
+    }
 
     const { token, expires } = signToken(email, env.NEWSLETTER_SECRET);
     const confirmUrl =
