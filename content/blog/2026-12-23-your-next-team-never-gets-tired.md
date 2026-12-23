@@ -13,9 +13,9 @@ featuredImage = "/images/blog/your-next-team-never-gets-tired.jpg"
 newsletter = false
 +++
 
-I used to lead a team of around 30 people at SumUp. At Worksome, we're about 10: engineers and product, counting students and part-timers. And I don't feel a decline in output.
+I used to lead a team of around 30 people at SumUp. At Worksome, we're 18, and that's counting students and part-timers. And I don't feel a decline in output.
 
-It's a different kind of team, so it's not a perfect comparison. But the same output with a third of the people is, on paper, a 3x increase in productivity. **And I think that's only the beginning.**
+It's a different kind of team, so it's not a perfect comparison. But the same output with 40% fewer people is, on paper, more than 1.5x the productivity. **And I think that's only the beginning.**
 
 Part of the reason is that the team has new colleagues. They learn with every model release, and every six months or so they can do things they couldn't do before. They never get tired, and they always want another problem.[^illustration]
 
@@ -65,7 +65,7 @@ So if agents give you some time back, spend it on your people.
 
 ## Keep the flame up
 
-Thirty people or ten, the key is the same: keep the work pipeline open, keep a sense of urgency, and keep the flame up. The difference is that now you have a swarm of hungry colleagues at the table, and somebody has to feed them.
+Thirty people or eighteen, the key is the same: keep the work pipeline open, keep a sense of urgency, and keep the flame up. The difference is that now you have a swarm of hungry colleagues at the table, and somebody has to feed them.
 
 That's the job. Find more and more complex tasks. What was not possible last week, and now it is? What could we only dream of?
 
