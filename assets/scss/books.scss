@@ -702,7 +702,9 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
     border-radius: 0;
     border-width: 0 0 1px;
     margin-bottom: 0;
-    padding: 0.4rem max(1rem, calc((100vw - 1280px) / 2 + 1rem));
+    // Interpolated because CI compiles with LibSass, whose built-in
+    // max() rejects calc(). Same for the other max() calls below.
+    padding: 0.4rem #{"max(1rem, calc((100vw - 1280px) / 2 + 1rem))"};
     background: var(--cinema-bg-1);
     box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.22);
   }
@@ -736,12 +738,12 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
   }
 
   &.is-pinned::before {
-    left: max(0.5rem, calc((100vw - 1280px) / 2 + 0.5rem));
+    left: #{"max(0.5rem, calc((100vw - 1280px) / 2 + 0.5rem))"};
     border-radius: 0;
   }
 
   &.is-pinned::after {
-    right: max(0.5rem, calc((100vw - 1280px) / 2 + 0.5rem));
+    right: #{"max(0.5rem, calc((100vw - 1280px) / 2 + 0.5rem))"};
     border-radius: 0;
   }
 
@@ -784,11 +786,11 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
   }
 
   .book-nav.is-pinned &--prev {
-    left: max(0.75rem, calc((100vw - 1280px) / 2 + 0.75rem));
+    left: #{"max(0.75rem, calc((100vw - 1280px) / 2 + 0.75rem))"};
   }
 
   .book-nav.is-pinned &--next {
-    right: max(0.75rem, calc((100vw - 1280px) / 2 + 0.75rem));
+    right: #{"max(0.75rem, calc((100vw - 1280px) / 2 + 0.75rem))"};
   }
 
   &:hover {
@@ -1408,7 +1410,7 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
   }
 
   .modal-title {
-    font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
+    font-size: clamp(1.15rem, calc(1rem + 0.6vw), 1.45rem);
     line-height: 1.25;
   }
 
