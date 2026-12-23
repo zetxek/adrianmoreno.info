@@ -7,7 +7,7 @@ company: "Worksome"
 location: "Copenhagen, Denmark"
 duration: "2025-present"
 companyLogo: "images/experience/worksome.png"
-cvSummary: "SVP Product & Engineering reporting to the CEO. Lead a ~15-person Product, Engineering and Design team, aligning business, product and engineering execution so the company scales sustainably."
+cvSummary: "SVP Product & Engineering reporting to the CEO. Lead an 18-person Product, Engineering and Design team, aligning business, product and engineering execution so the company scales sustainably."
 cvBullets:
   - "Led the acquisition of the 2nd-largest enterprise account by ARR."
   - "Contributed to the company's path to profitability — leaner team with capacity built on talent density and AI leverage, not headcount."
@@ -22,7 +22,7 @@ companyUrl: "https://www.worksome.com/"
 
 Joined [Worksome](https://www.worksome.com/) in July 2025 — a Danish company reshaping how companies and independent professionals connect and work together.
 
-Since December 2026 I'm SVP Product & Engineering, after serving as VP of Technology from February 2026. Reporting to the CEO, I lead a ~15-person **Product, Engineering, and Design** team — aligning business, product, and engineering so the company scales sustainably.
+Since December 2026 I'm SVP Product & Engineering, after serving as VP of Technology from February 2026. Reporting to the CEO, I lead an 18-person **Product, Engineering, and Design** team — aligning business, product, and engineering so the company scales sustainably.
 
 We're **growing the business with a leaner team** — capacity built on talent density and AI leverage, not headcount.
 
