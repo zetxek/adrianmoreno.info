@@ -1276,8 +1276,13 @@ a.book-detail-goodreads {
     color: #fff;
   }
 
-  .book-author {
-    color: rgba(255, 255, 255, 0.7);
+  // Muted meta text: the light-mode #6c757d literals measure 3.78:1 on the
+  // #181818 dark surface (below the 4.5:1 AA floor), so they follow the same
+  // translucent-white treatment the sibling author/date lines already use.
+  .book-author,
+  .book-year,
+  .book-single-year {
+  color: rgba(255, 255, 255, 0.7);
   }
 
   .goodreads-link {
@@ -1318,8 +1323,15 @@ a.book-detail-goodreads {
   }
 
   .book-pager-card {
-    background: #1e1e1e;
-    border-color: rgba(255, 255, 255, 0.1);
+   background: #1e1e1e;
+   border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  // The accent teal is a *background* colour on this surface: as text it is
+  // 3.20:1 (#41766f) to 3.67:1 (#478079) on #1e1e1e. Follow the theme's own
+  // dark-mode link colour, which is the lightened accent (#8dada9 -> 6.9:1).
+  .book-pager-label {
+  color: var(--bs-link-color);
   }
 
   .book-pager-author {
