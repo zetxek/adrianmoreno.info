@@ -10,7 +10,7 @@ draft = false
     button_text="Read my writing"
     button_url="/blog/"
     button_icon="icon-table-list"
-    description="<p>I write about <strong>engineering economics</strong>, <strong>AI in real teams</strong>, and the <strong>human systems</strong> that make delivery work.</p><p>I'm SVP Product & Engineering at <a target='_blank' rel='noopener noreferrer' href='https://www.worksome.com/'>Worksome</a>, leading <strong>Product, Engineering, and Design</strong>. Before that, I was VP of Engineering at SumUp.</p><p class='text-body-secondary fs-6 mb-0'>Nearly two decades across Spain, the Netherlands and Denmark: IC, <a href='/experience/zadiasoftware/'>founder</a>, CTO, SVP. <a href='/cv/cv-adrian-moreno.pdf'>Download my CV</a> · <a href='#work-with-me'>Work with me</a></p>"
+    description="<p>I write about <strong>engineering economics</strong>, <strong>AI in real teams</strong>, and the <strong>human systems</strong> that make delivery work.</p><p>I'm a <strong>technooptimist</strong>: what wasn't possible last year often is today. And when AI gives us time back, I want to spend it on people.</p><p>I'm SVP Product & Engineering at <a target='_blank' rel='noopener noreferrer' href='https://www.worksome.com/'>Worksome</a>, leading <strong>Product, Engineering, and Design</strong>. Before that, I was VP of Engineering at SumUp.</p><p class='text-body-secondary fs-6 mb-0'>Nearly two decades across Spain, the Netherlands and Denmark: IC, <a href='/experience/zadiasoftware/'>founder</a>, CTO, SVP. <a href='/cv/cv-adrian-moreno.pdf'>Download my CV</a> · <a href='#work-with-me'>Work with me</a></p>"
     imgSrc="images/adrian@2x.jpg"
     imgScale="0.5" >}}
 
@@ -28,6 +28,8 @@ draft = false
 
 {{< text-section title="Selected writing" sectionId="selected-writing" >}}
 
+- **[Your Next Team Never Gets Tired]({{< ref "/blog/2026-12-23-your-next-team-never-gets-tired.md" >}})** - Working well with AI agents takes the same skills as leading a team that knows more than you.
+- **[Sounding Right Is Free Now]({{< ref "/blog/2026-12-06-sounding-right-is-free-now.md" >}})** - AI made sounding competent free. What still counts is judgment, conviction, and something at stake.
 - **[The SaaSpocalypse That Never Came]({{< ref "/blog/2026-08-22-the-saaspocalypse-that-never-came.md" >}})** - AI moved "build vs buy" out of engineering and onto the COO's desk. What that means for the rest of us.
 - **[The Other Debt]({{< ref "/blog/2026-02-16-the-other-debt-when-good-engineering-ignores-economic-sustainability.md" >}})** - Code the business can't afford to maintain is not good code, however clean it is.
 - **[Nobody Can Fix What Nobody Told Them]({{< ref "/blog/2026-10-04-feedback-isnt-attack-its-a-gift.md" >}})** - Why holding back feedback leaves someone alone with a problem only you can see.
@@ -38,7 +40,7 @@ draft = false
 {{< stats-section title="Track record" sectionId="track-record" >}}
 {{< stat value="~30" label="people, 4 squads, P&L ownership" >}}VP of Engineering & Tribe Lead for Invoices & Accounting at SumUp.{{< /stat >}}
 {{< stat value="~900" label="people in one incident process" >}}Led SumUp's global incident response across Engineering, Risk, Compliance and Operations.{{< /stat >}}
-{{< stat value="#2" label="enterprise account by ARR" >}}Led its acquisition at Worksome, with a ~10-person Product, Engineering and Design team.{{< /stat >}}
+{{< stat value="#2" label="enterprise account by ARR" >}}Led its acquisition at Worksome, with an 18-person Product, Engineering and Design team.{{< /stat >}}
 {{< /stats-section >}}
 
 {{< text-section title="Work with me" sectionId="work-with-me" >}}

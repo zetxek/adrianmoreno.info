@@ -1,0 +1,21 @@
+{{- /* Signup invitation at the end of long-form articles.
+     static/js/subscription.js wires any form whose id starts with
+     "rad-subscription" and finds the email, submit, success and fail elements
+     by id suffix. The footer renders the same form on every page, hence the
+     "-article" infix that keeps ids unique. The wrapper needs the "section"
+     class: the script looks for the outcome panels in the closest one. */ -}}
+<div class="section newsletter-invite">
+  <h2 class="newsletter-invite__title">Want the next one in your inbox?</h2>
+  <p>I write about AI in real teams, engineering economics, and the people who make it all work. Roughly one email a month, only for the longer pieces.</p>
+  <form id="rad-subscription-article" class="newsletter-invite__form" action="/api/subscribe" method="POST">
+    <input id="rad-subscription-article-email" name="email" type="email" class="form-control" placeholder="your@email.com" aria-label="Your email" aria-describedby="newsletter-invite-note" autocomplete="email" required>
+    <button type="submit" id="rad-subscription-article-submit" class="btn btn-primary">Subscribe</button>
+  </form>
+  <div id="rad-subscription-article-success" class="d-none" role="status" aria-live="polite">
+    <p class="newsletter-invite__outcome">Almost there — check your inbox and click the confirmation link.</p>
+  </div>
+  <div id="rad-subscription-article-fail" class="d-none" role="alert" aria-live="assertive">
+    <p class="newsletter-invite__outcome">Something went wrong. Please try again in a moment.</p>
+  </div>
+  <small id="newsletter-invite-note">You will get a confirmation email first. Unsubscribe any time. See the <a href="/privacy/">privacy notice</a>.</small>
+</div>

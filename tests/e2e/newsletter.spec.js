@@ -329,4 +329,39 @@ test.describe('newsletter signup', () => {
     await expect(page.locator('h1').first()).toContainText(/privacy/i);
     await expect(page.locator('body')).toContainText(/GDPR/);
   });
+
+  test('long-form articles invite readers to subscribe, separately from the footer form', async ({ page }) => {
+    await page.goto('/blog/your-next-team-never-gets-tired/');
+    await page.route('**/api/subscribe', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }),
+    );
+
+    const invite = page.locator('.newsletter-invite');
+    await expect(invite).toHaveCount(1);
+    await invite.locator('input[type="email"]').fill('reader@example.com');
+    await invite.getByRole('button', { name: 'Subscribe' }).click();
+
+    await expect(invite.getByRole('status')).toBeVisible();
+    await expect(invite.locator('form')).toBeHidden();
+    await expect(page.locator('form#rad-subscription')).toBeVisible();
+
+    const ids = await page.locator('[id]').evaluateAll((elements) => elements.map((el) => el.id));
+    expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
+  });
+
+  test('the article invitation keeps its email field inside the card on a narrow phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto('/blog/your-next-team-never-gets-tired/');
+    const form = await page.locator('.newsletter-invite form').boundingBox();
+    const input = await page.locator('.newsletter-invite input[type="email"]').boundingBox();
+    expect(input.x + input.width).toBeLessThanOrEqual(form.x + form.width + 1);
+  });
+
+  test('imported LinkedIn shares carry no invitation', async ({ page }) => {
+    await page.goto('/archive/');
+    const share = await page.locator('main a[href*="/blog/2"], a[href*="/blog/2"]').first().getAttribute('href');
+    await page.goto(share);
+    await expect(page.locator('#blog-post-title')).toBeVisible();
+    await expect(page.locator('.newsletter-invite')).toHaveCount(0);
+  });
 });

@@ -9,7 +9,7 @@ test.describe('Homepage positioning', () => {
     );
     expect(sectionIds.slice(0, 2)).toEqual(['showcase', 'selected-writing']);
     await expect(page.locator('#track-record .stat')).toHaveCount(3);
-    await expect(page.locator('#selected-writing a')).toHaveCount(4);
+    await expect(page.locator('#selected-writing a')).toHaveCount(6);
     await expect(page.locator('#contact')).toHaveCount(1);
     await expect(page.locator('header nav a.nav-link').first()).toHaveText(/articles/i);
   });

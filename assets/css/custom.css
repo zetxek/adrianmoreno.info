@@ -197,3 +197,42 @@ abbr[title] {
 [id^="newsletter"] .rad-subscription-group:has(input[type="email"]:active) {
     border-color: rgba(var(--bs-primary-rgb), 0.6);
 }
+
+/* Newsletter invitation at the end of articles */
+.newsletter-invite.section {
+    margin: 3rem 0 2rem;
+    padding: 1.75rem;
+    border: 1px solid var(--bs-border-color);
+    border-left: 4px solid var(--bs-primary);
+    border-radius: 0.375rem;
+    background: var(--bs-tertiary-bg);
+}
+
+.newsletter-invite .newsletter-invite__title {
+    margin: 0 0 0.5rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.newsletter-invite p {
+    margin-bottom: 1rem;
+}
+
+.newsletter-invite__form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.newsletter-invite__form .form-control {
+    padding-left: 1rem;
+    padding-right: 1rem;
+    flex: 1 1 16rem;
+    width: auto;
+    min-width: 0; /* let it shrink inside the card on narrow phones */
+}
+
+.newsletter-invite__outcome {
+    font-weight: 600;
+}

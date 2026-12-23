@@ -90,6 +90,10 @@
       <div class="col-12 post-content">{{ .Content | safeHTML }}</div>
     </div>
 
+    {{ if in .Params.tags "article" }}
+      {{ partial "blog/newsletter-invite.html" . }}
+    {{ end }}
+
     {{/* Original LinkedIn article link and reshared post - only shown for imported posts */}}
     {{ if or (and .Params.originalURL .Params.originalDate) .Params.resharedPostURL }}
     {{/* A plain div, not <aside>: an aside inside <article> is a complementary
