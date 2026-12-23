@@ -349,6 +349,14 @@ test.describe('newsletter signup', () => {
     expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
   });
 
+  test('the article invitation keeps its email field inside the card on a narrow phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto('/blog/your-next-team-never-gets-tired/');
+    const form = await page.locator('.newsletter-invite form').boundingBox();
+    const input = await page.locator('.newsletter-invite input[type="email"]').boundingBox();
+    expect(input.x + input.width).toBeLessThanOrEqual(form.x + form.width + 1);
+  });
+
   test('imported LinkedIn shares carry no invitation', async ({ page }) => {
     await page.goto('/archive/');
     const share = await page.locator('main a[href*="/blog/2"], a[href*="/blog/2"]').first().getAttribute('href');
