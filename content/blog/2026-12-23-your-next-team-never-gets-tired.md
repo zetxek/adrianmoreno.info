@@ -13,9 +13,9 @@ featuredImage = "/images/blog/your-next-team-never-gets-tired.jpg"
 newsletter = false
 +++
 
-I used to lead a team of around 30 people at SumUp. At Worksome, we're 18, and that's counting students and part-timers. And I don't feel a decline in output.
+I used to lead a team of around 30 people at SumUp. At Worksome, the team is about half that size, and that's counting students and part-timers. And I don't feel a decline in output.
 
-It's a different kind of team, so it's not a perfect comparison. But the same output with 40% fewer people is, on paper, more than 1.5x the productivity. **And I think that's only the beginning.**
+It's a different kind of team, so it's not a perfect comparison. But the same output with about half the people is, on paper, twice the productivity. **And I think that's only the beginning.**
 
 Part of the reason is that the team has new colleagues. They learn with every model release, and every six months or so they can do things they couldn't do before. They never get tired, and they always want another problem.[^illustration]
 
@@ -53,6 +53,18 @@ There's a limit, though. I've said before that you should [act as a supervisor, 
 
 ---
 
+## "Can an agent do this?"
+
+We keep on analyzing where the bottleneck is in our system. And by system I mean everything: the team, the tools, how we collaborate with the rest of the teams, GTM...
+
+More and more often, the answer was the same: **the bottleneck is us, the humans.** Communication. Decisions.
+
+So now we have a routine. For every piece of work, we ask: "Can an agent do this?" If the answer is yes, our job as a team is to automate it.
+
+And not only with comparable quality and control, but at 10x the scale. If that's not an interesting challenge to solve...!!
+
+---
+
 ## People need more care. They're worth it.
 
 In some ways, agents are the easier colleagues. They don't have feelings if you forget about them. You can't offend them. You can't guess their career aspirations wrong. And they take feedback with the chin up, always.
@@ -65,7 +77,7 @@ So if agents give you some time back, spend it on your people.
 
 ## Keep the flame up
 
-Thirty people or eighteen, the key is the same: keep the work pipeline open, keep a sense of urgency, and keep the flame up. The difference is that now you have a swarm of hungry colleagues at the table, and somebody has to feed them.
+Thirty people or half of that, the key is the same: keep the work pipeline open, keep a sense of urgency, and keep the flame up. The difference is that now you have a swarm of hungry colleagues at the table, and somebody has to feed them.
 
 That's the job. Find more and more complex tasks. What was not possible last week, and now it is? What could we only dream of?
 
