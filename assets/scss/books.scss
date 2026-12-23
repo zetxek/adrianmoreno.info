@@ -20,8 +20,8 @@
 // modal and scroll-nav overlay on <body>); the dark "screening room" set swaps
 // in under `[data-bs-theme="dark"]`.
 // ---------------------------------------------------------------------------
-$cinema-ink: #17130f; // high-contrast dark ink on warm gold fills
-$book-accent: #caa15d; // warm brass/gold for filled accents
+$book-accent: #caa15d; // warm brass/gold for accents; buttons and selected states use --bs-primary
+$book-primary-hover: color-mix(in srgb, var(--bs-primary) 84%, #000);
 
 $book-hero-scrim: #15120e;
 $book-hero-fg: #f6f1e6;
@@ -328,8 +328,8 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
   min-height: 2.5rem;
   padding: 0.55rem 1.25rem;
   border-radius: 999px;
-  background: $book-accent;
-  color: $cinema-ink;
+  background: var(--bs-primary);
+  color: #fff;
   font-weight: 700;
   font-size: 0.88rem;
   text-decoration: none;
@@ -337,8 +337,8 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
 
   &:hover,
   &:focus-visible {
-    background: lighten($book-accent, 8%);
-    color: $cinema-ink;
+    background: $book-primary-hover;
+    color: #fff;
     text-decoration: none;
     transform: translateY(-1px);
   }
@@ -665,13 +665,13 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
   }
 
   &.is-active {
-    background: $book-accent;
-    border-color: $book-accent;
-    color: $cinema-ink;
+    background: var(--bs-primary);
+    border-color: var(--bs-primary);
+    color: #fff;
 
     .book-filter-count {
-      background: rgba($cinema-ink, 0.14);
-      color: $cinema-ink;
+      background: rgba(0, 0, 0, 0.18);
+      color: #fff;
     }
   }
 
@@ -913,14 +913,14 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
   }
 
   &.active {
-    background: $book-accent;
-    color: $cinema-ink;
-    border-color: $book-accent;
+    background: var(--bs-primary);
+    color: #fff;
+    border-color: var(--bs-primary);
     font-weight: 600;
 
     .book-nav-count {
-      background: rgba($cinema-ink, 0.14);
-      color: $cinema-ink;
+      background: rgba(0, 0, 0, 0.18);
+      color: #fff;
     }
   }
 
@@ -969,14 +969,14 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
   padding: 0.45rem 1.15rem;
   border-radius: 999px;
   border: 0;
-  background: $book-accent;
-  color: $cinema-ink;
+  background: var(--bs-primary);
+  color: #fff;
   font-size: 0.86rem;
   font-weight: 700;
   cursor: pointer;
 
   &:hover {
-    background: lighten($book-accent, 7%);
+    background: $book-primary-hover;
   }
 }
 
@@ -1646,8 +1646,8 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
   transition: background-color 0.18s ease, color 0.18s ease;
 
   &:hover {
-    background: $book-accent;
-    color: $cinema-ink;
+    background: var(--bs-primary);
+    color: #fff;
     text-decoration: none;
   }
 }
@@ -1849,20 +1849,20 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
 
   &:hover,
   &:focus-visible {
-    background: $book-accent;
-    color: $cinema-ink;
+    background: var(--bs-primary);
+    color: #fff;
     text-decoration: none;
   }
 }
 
 .book-detail-permalink {
-  background: $book-accent;
-  color: $cinema-ink;
+  background: var(--bs-primary);
+  color: #fff;
 
   &:hover,
   &:focus-visible {
-    background: lighten($book-accent, 7%);
-    color: $cinema-ink;
+    background: $book-primary-hover;
+    color: #fff;
   }
 }
 
@@ -1988,8 +1988,8 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
   transition: background-color 0.18s ease, color 0.18s ease;
 
   &:hover {
-    background: $book-accent;
-    color: $cinema-ink;
+    background: var(--bs-primary);
+    color: #fff;
     text-decoration: none;
   }
 }
@@ -2001,8 +2001,8 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
   min-height: 2.5rem;
   padding: 0.5rem 1.05rem;
   border-radius: 999px;
-  background: $book-accent;
-  color: $cinema-ink;
+  background: var(--bs-primary);
+  color: #fff;
   font-weight: 700;
   font-size: 0.88rem;
   text-decoration: none;
@@ -2011,8 +2011,8 @@ html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
 
   &:hover,
   &:focus-visible {
-    background: lighten($book-accent, 8%);
-    color: $cinema-ink;
+    background: $book-primary-hover;
+    color: #fff;
     text-decoration: none;
   }
 }
