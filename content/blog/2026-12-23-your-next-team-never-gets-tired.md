@@ -10,7 +10,7 @@ layout = "blog"
 images = ["/images/blog/your-next-team-never-gets-tired.jpg"]
 featuredImage = "/images/blog/your-next-team-never-gets-tired.jpg"
 # Set to true to email this post to newsletter subscribers when it goes live.
-newsletter = false
+newsletter = true
 +++
 
 I used to lead a team of around 30 people at SumUp. At Worksome, the team is about half that size, and that's counting students and part-timers. And I don't feel a decline in output.
