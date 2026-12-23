@@ -75,6 +75,9 @@
         apply();
       }
     } else {
+      // Drop the previous cover's colors, in case this one never loads.
+      book.style.removeProperty('--spine-c1');
+      book.style.removeProperty('--spine-c2');
       img.addEventListener('load', function () {
         if (img.decode) {
           img.decode().then(apply).catch(apply);
@@ -146,13 +149,20 @@
   // ---------------------------------------------------------------------------
   var nav = document.getElementById('book-nav');
   var refreshNavAfterFilter = function () {};
+  var refreshActivePill = function () {};
+  var resetFilters = function () {};
   var lastJumpId = null;
   var scrollToCategoryHash = function (hash) {
     if (!hash || hash.charAt(0) !== '#') return false;
     var targetId = hash.slice(1);
     var target = document.getElementById(targetId);
     if (!target) return false;
+    // A category link overrides a search or filter that hides its section.
+    var section = target.closest('[data-book-section]');
+    if (section && section.hidden) resetFilters();
     lastJumpId = targetId;
+    // Level headings can share a scroll position, so no scroll event may follow.
+    refreshActivePill();
     var headerH = header ? header.getBoundingClientRect().height : 0;
     var navH = nav ? nav.getBoundingClientRect().height : 0;
     var top = target.getBoundingClientRect().top + window.pageYOffset - (headerH + navH + 18);
@@ -302,6 +312,7 @@
       });
     }, { passive: true });
 
+    refreshActivePill = updateSpy;
     refreshNavAfterFilter = function () {
       currentSpyId = null;
       updateNavOverflow();
@@ -383,6 +394,7 @@
 
     var modal = new window.bootstrap.Modal(modalEl);
     var lastTrigger = null;
+    var pendingCategoryHash = null;
     var activeTrigger = null;
 
     var titleEl = modalEl.querySelector('.book-detail-title');
@@ -402,14 +414,6 @@
     var stepperEl = modalEl.querySelector('.book-detail-stepper');
 
     init3DCovers(modalEl);
-
-    function anchorizeCategory(cat) {
-      return cat
-        .toLowerCase()
-        .replace(/[^a-z0-9\s-]/g, '')
-        .trim()
-        .replace(/\s+/g, '-');
-    }
 
     function getVisibleUniqueTriggers() {
       var all = Array.prototype.slice.call(document.querySelectorAll('.book-card-link[data-book-trigger]'));
@@ -558,6 +562,14 @@
     modalEl.addEventListener('hide.bs.modal', cleanupSpineOpen);
     modalEl.addEventListener('hidden.bs.modal', function () {
       cleanupSpineOpen();
+      if (pendingCategoryHash) {
+        var hash = pendingCategoryHash;
+        pendingCategoryHash = null;
+        if (scrollToCategoryHash(hash)) {
+          document.querySelector('.book-category-anchor[href="' + hash + '"]').focus({ preventScroll: true });
+          return;
+        }
+      }
       if (lastTrigger && typeof lastTrigger.focus === 'function') {
         lastTrigger.focus();
       }
@@ -572,6 +584,7 @@
       var goodreads = trigger.getAttribute('data-goodreads') || '';
       var year = trigger.getAttribute('data-year') || '';
       var categoriesRaw = trigger.getAttribute('data-categories') || '';
+      var categoryIds = (trigger.getAttribute('data-category-ids') || '').split('|');
       var isFeatured = trigger.getAttribute('data-featured') === 'true';
       var permalink = trigger.getAttribute('href') || '';
       var card = trigger.closest('.book-card');
@@ -588,10 +601,10 @@
       yearEl.hidden = !year;
 
       catsEl.innerHTML = '';
-      var cats = categoriesRaw ? categoriesRaw.split('|').filter(Boolean) : [];
+      var cats = categoriesRaw ? categoriesRaw.split('|') : [];
       if (cats.length) {
-        cats.forEach(function (cat) {
-          var slug = anchorizeCategory(cat);
+        cats.forEach(function (cat, i) {
+          var slug = categoryIds[i];
           var a = document.createElement('a');
           a.className = 'book-detail-cat';
           a.href = nav ? '#' + slug : '/books/#' + slug;
@@ -599,11 +612,9 @@
           if (nav) {
             a.addEventListener('click', function (ev) {
               ev.preventDefault();
-              lastTrigger = null;
               modal.hide();
-              setTimeout(function () {
-                scrollToCategoryHash('#' + slug);
-              }, 160);
+              // Bootstrap ignores hide() while the dialog is still opening.
+              if (!modalEl.classList.contains('show')) pendingCategoryHash = '#' + slug;
             });
           }
           catsEl.appendChild(a);
@@ -622,7 +633,7 @@
       contentEl.innerHTML = '';
       if (contentSource) {
         var frag = contentSource.content.cloneNode(true);
-        if (frag.textContent && frag.textContent.trim().length > 0) {
+        if (frag.textContent.trim() || frag.querySelector('img, picture, video, audio, iframe, svg')) {
           contentEl.appendChild(frag);
         } else {
           var emptyP = document.createElement('p');
@@ -673,9 +684,7 @@
       }
       var nextIdx = idx + delta;
       if (idx === -1 || nextIdx < 0 || nextIdx >= list.length) return;
-      var nextTrigger = list[nextIdx];
-      lastTrigger = nextTrigger;
-      populateModal(nextTrigger);
+      populateModal(list[nextIdx]);
     }
 
     prevBtn.addEventListener('click', function () { stepModal(-1); });
@@ -820,7 +829,7 @@
         heroBackdrop.style.backgroundImage = "url('" + backdrop + "')";
       }
       if (heroCoverImg && cover1x) {
-        if (cover2x && cover1xW && cover2xW) {
+        if (Number(cover2xW) > Number(cover1xW)) {
           heroCoverImg.srcset = cover1x + ' ' + cover1xW + 'w, ' + cover2x + ' ' + cover2xW + 'w';
         } else {
           heroCoverImg.removeAttribute('srcset');
@@ -1009,16 +1018,20 @@
       });
     }
 
+    resetFilters = function () {
+      if (searchInput) searchInput.value = '';
+      activeFilter = 'all';
+      filterBtns.forEach(function (b) {
+        var on = b.getAttribute('data-book-filter') === 'all';
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      applyFilters();
+    };
+
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
-        if (searchInput) searchInput.value = '';
-        activeFilter = 'all';
-        filterBtns.forEach(function (b) {
-          var on = b.getAttribute('data-book-filter') === 'all';
-          b.classList.toggle('is-active', on);
-          b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-        applyFilters();
+        resetFilters();
         if (searchInput) searchInput.focus();
       });
     }

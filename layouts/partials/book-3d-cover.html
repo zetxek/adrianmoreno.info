@@ -40,7 +40,7 @@
         {{- $img2x := .Resize (printf "%dx webp q80 Lanczos" $w2x) -}}
       <img
         src="{{ $img1x.RelPermalink }}"
-        srcset="{{ $img1x.RelPermalink }} {{ $img1x.Width }}w, {{ $img2x.RelPermalink }} {{ $img2x.Width }}w"
+        srcset="{{ $img1x.RelPermalink }} {{ $img1x.Width }}w{{ if gt $img2x.Width $img1x.Width }}, {{ $img2x.RelPermalink }} {{ $img2x.Width }}w{{ end }}"
         sizes="{{ $.sizes | default (printf "(max-width: 575px) 44vw, %dpx" $baseWidth) }}"
         width="{{ $img1x.Width }}"
         height="{{ $img1x.Height }}"

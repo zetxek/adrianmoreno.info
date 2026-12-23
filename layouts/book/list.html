@@ -21,6 +21,8 @@
     {{ end }}
 
     {{ $featuredBooks := where $allBooks "Params.featured" true }}
+    {{/* The filter shows featured grid cards; the spotlight also needs a cover. */}}
+    {{ $selectionsCount := len (where $featuredBooks "Params.book_categories" "intersect" $book_categories) }}
     {{ $featuredBooks = where $featuredBooks "Params.cover" "ne" nil }}
     {{ $sortedFeatured := sort $featuredBooks "Params.year" "desc" }}
     {{ $featuredCount := len $sortedFeatured }}
@@ -209,7 +211,7 @@
                   All <span class="book-filter-count">{{ $totalCount }}</span>
                 </button>
                 <button type="button" class="book-filter-chip" data-book-filter="featured" aria-pressed="false">
-                  ★ Selections <span class="book-filter-count">{{ $featuredCount }}</span>
+                  ★ Selections <span class="book-filter-count">{{ $selectionsCount }}</span>
                 </button>
                 <button type="button" class="book-filter-chip" data-book-filter="notes" aria-pressed="false">
                   With notes <span class="book-filter-count">{{ $notesCount }}</span>

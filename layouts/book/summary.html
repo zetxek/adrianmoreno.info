@@ -3,6 +3,8 @@
 {{- if isset .Params "book_authors" }}{{ $authors = delimit .Params.book_authors ", " }}{{ end -}}
 {{- $categories := .Params.book_categories | default slice -}}
 {{- $catsAttr := delimit $categories "|" -}}
+{{- $catIds := slice -}}
+{{- range $categories }}{{ $catIds = $catIds | append (anchorize .) }}{{ end -}}
 {{- $isWishlist := in $categories "My reading list" -}}
 {{- $hasNote := gt (len (strings.TrimSpace .Plain)) 0 -}}
 {{- $searchBlob := lower (printf "%s %s %s %s" .Title $authors (delimit $categories " ") (.Plain | plainify)) -}}
@@ -34,6 +36,7 @@
       data-goodreads="{{ .Params.link }}"
       data-year="{{ .Params.year }}"
       data-categories="{{ $catsAttr }}"
+      data-category-ids="{{ delimit $catIds "|" }}"
       data-featured="{{ if .Params.featured }}true{{ else }}false{{ end }}"
       data-has-note="{{ if $hasNote }}true{{ else }}false{{ end }}"
     >

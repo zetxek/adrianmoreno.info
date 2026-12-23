@@ -78,8 +78,9 @@ test.describe('Books layout at 1280px', () => {
     expect(Math.abs(a.top - b.top)).toBeLessThanOrEqual(1);
     expect(Math.abs(a.width - full.width)).toBeLessThanOrEqual(1);
 
-    // Both headings are level, so the pill has to follow the one asked for.
-    for (const i of [0, 1]) {
+    // Both headings are level, so the pill has to follow the one asked for, also
+    // when the page is already in place and does not scroll.
+    for (const i of [0, 1, 0, 1]) {
       const id = await pair.nth(i).getAttribute('data-book-section');
       const pill = page.locator(`.book-nav-link[href="#${id}"]`);
       await pill.click();

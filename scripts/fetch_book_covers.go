@@ -1,8 +1,13 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"image"
+	_ "image/gif"
+	_ "image/jpeg"
+	_ "image/png"
 	"io"
 	"net/http"
 	"net/url"
@@ -194,6 +199,18 @@ func downloadImage(imageURL, title string) string {
 		return ""
 	}
 
+	data, err := io.ReadAll(resp.Body)
+	if err != nil {
+		fmt.Printf("Error downloading image: %v\n", err)
+		return ""
+	}
+
+	// Hugo resizes every cover, so a file it cannot decode breaks the site build
+	if _, _, err := image.Decode(bytes.NewReader(data)); err != nil {
+		fmt.Printf("Error: response is not a valid image: %v\n", err)
+		return ""
+	}
+
 	// Create sanitized filename
 	fileName := strings.ToLower(title)
 	fileName = regexp.MustCompile(`[^a-z0-9]+`).ReplaceAllString(fileName, "-")
@@ -214,26 +231,12 @@ func downloadImage(imageURL, title string) string {
 		return ""
 	}
 
-	file, err := os.Create(filePath)
-	if err != nil {
-		fmt.Printf("Error creating file: %v\n", err)
-		return ""
-	}
-	defer file.Close()
-
-	size, err := io.Copy(file, resp.Body)
-	if err != nil {
+	if err := os.WriteFile(filePath, data, 0644); err != nil {
 		fmt.Printf("Error saving image: %v\n", err)
 		return ""
 	}
 
-	if size == 0 {
-		fmt.Printf("Error: downloaded file is empty\n")
-		os.Remove(filePath)
-		return ""
-	}
-
-	fmt.Printf("Successfully saved image (%d bytes)\n", size)
+	fmt.Printf("Successfully saved image (%d bytes)\n", len(data))
 	return fmt.Sprintf("/images/books/%s", fileName)
 }
 
