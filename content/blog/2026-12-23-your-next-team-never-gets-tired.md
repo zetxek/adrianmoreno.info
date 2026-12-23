@@ -13,9 +13,9 @@ featuredImage = "/images/blog/your-next-team-never-gets-tired.jpg"
 newsletter = false
 +++
 
-I used to lead a team of around 30 people at SumUp. At Worksome, we're about 10. And I don't feel a decline in output.
+I used to lead a team of around 30 people at SumUp. At Worksome, we're about 10: engineers and product, counting students and part-timers. And I don't feel a decline in output.
 
-The same output with a third of the people: on paper, that's a 3x increase in productivity. **And I think that's only the beginning.**
+It's a different kind of team, so it's not a perfect comparison. But the same output with a third of the people is, on paper, a 3x increase in productivity. **And I think that's only the beginning.**
 
 Part of the reason is that the team has new colleagues. They learn with every model release, and every six months or so they can do things they couldn't do before. They never get tired, and they always want another problem.[^illustration]
 
