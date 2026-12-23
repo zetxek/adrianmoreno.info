@@ -9,7 +9,7 @@ categories = ["Human Systems"]
 layout = "blog"
 images = ["/images/blog/take-the-training-wheels-off.jpg"]
 featuredImage = "/images/blog/take-the-training-wheels-off.jpg"
-# Set to true to email this post to newsletter subscribers when it goes live.
+# Set to true to create a Resend draft broadcast for this post. It is not sent automatically: review and send it by hand in Resend.
 newsletter = true
 +++
 
