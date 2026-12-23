@@ -18,8 +18,8 @@ If you subscribe, the following is stored:
 No name, no location, no IP address, no profile built from your behaviour
 elsewhere.
 
-**Legal basis:** your consent (GDPR Art. 6(1)(a)), given by clicking the confirmation
-link in the email sent to you. You are not added to the list until you do.
+**Legal basis:** your consent (GDPR Art. 6(1)(a)), given by opening the confirmation
+link in the email sent to you and pressing the button there. You are not added to the list until you do.
 
 **Processor:** [Resend](https://resend.com) stores the list and delivers the emails on
 my behalf, under a data processing agreement. Resend stores data in the United States;
