@@ -89,9 +89,14 @@ test.describe('Books layout at 1280px', () => {
   });
 });
 
-test('on a phone, search comes before the intro and books start sooner', async ({ page }) => {
+test('on a phone, search comes before the intro and the hero stays compact', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/books/');
   expect((await box(page, '.book-toolbar')).bottom).toBeLessThanOrEqual((await box(page, '.book-intro')).top);
-  expect((await box(page, '.book-card')).top).toBeLessThan(844 * 1.6);
+  // The cover sits beside the title, not above it. Asserted as layout, because
+  // absolute heights depend on the platform's fonts.
+  const poster = await box(page, '.book-hero-poster');
+  const title = await box(page, '.book-hero-title');
+  expect(title.left).toBeGreaterThanOrEqual(poster.right);
+  expect(title.top).toBeLessThan(poster.bottom);
 });
