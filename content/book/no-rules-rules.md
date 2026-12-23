@@ -1,9 +1,9 @@
 ---
 title: "No Rules Rules: Netflix and the Culture of Reinvention"
-book_authors: ["Reed Hasting"]
+book_authors: ["Reed Hastings", "Erin Meyer"]
 book_categories: ["Product, strategy and business"]
 year: 2020
-link: "https://www.goodreads.com/search?q=No+Rules+Rules+Reed+Hasting"
+link: "https://www.goodreads.com/search?q=No+Rules+Rules+Reed+Hastings"
 cover: "/images/books/no-rules-rules-netflix-and-the-culture-of-reinvention.jpg"
 ---
 

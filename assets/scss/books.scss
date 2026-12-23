@@ -3,14 +3,8 @@
 // is built from Bootstrap's modal classes, but the theme's curated import list
 // (assets/scss/adritian.scss) deliberately ships only the components its own
 // layouts use, so `.modal`/`.modal-dialog`/`.modal-backdrop`/`.btn-close` are
-// never emitted. Without them the dialog is an inert, invisible block at the
-// end of the document, the close button has no icon, and its JS-injected
-// `<h2>` heading is empty on load (axe `empty-heading`). Importing the
-// component here keeps the cost on this site's own books sheet instead of
-// adding unused CSS to every site built with the theme.
-// The preamble (functions/variables/maps/mixins) emits no CSS; it only makes
-// the component's Sass variables and mixins resolvable in this standalone
-// compile (each `params.plugins.scss` entry is compiled on its own).
+// never emitted. Importing the component here keeps the cost on the books
+// sheet instead of adding unused CSS to every site built with the theme.
 // ---------------------------------------------------------------------------
 @import "bootstrap/functions";
 @import "bootstrap/variables";
@@ -20,62 +14,832 @@
 @import "bootstrap/modal";
 @import "bootstrap/close";
 
-$book-accent: #478079;
-
 // ---------------------------------------------------------------------------
-// Sticky category navigation
+// Editorial / Cinematic palette.
+// Light tokens are the default on `#books` / `#book` (plus the JS-injected
+// modal and scroll-nav overlay on <body>); the dark "screening room" set swaps
+// in under `[data-bs-theme="dark"]`.
 // ---------------------------------------------------------------------------
+$book-accent: #caa15d; // warm brass/gold for accents; buttons and selected states use --bs-primary
+$book-primary-hover: color-mix(in srgb, var(--bs-primary) 84%, #000);
 
-// Note: the theme sets `body { overflow: hidden }` and scrolls via `html`
-// instead, which breaks native `position: sticky` (its containing block
-// resolves to the non-scrolling body). The nav is pinned via JS instead
-// (see static/js/books.js), toggling `.is-pinned` to switch to `fixed`.
-.book-nav {
-  --book-nav-bg: rgba(250, 250, 249, 0.72);
-  --book-nav-fade: rgba(250, 250, 249, 0.9);
+$book-hero-scrim: #15120e;
+$book-hero-fg: #f6f1e6;
+$book-hero-fg-muted: rgba(246, 241, 230, 0.76);
+
+#books,
+#book,
+.book-detail-modal,
+.book-scrollnav-overlay,
+.books-page .header.fixed-top,
+.books-page #breadcrumb-bar {
+  --cinema-bg-1: #fbf9f5;
+  --cinema-bg-2: #f3eee4;
+  --cinema-bg-3: #e7dfd0;
+  --cinema-surface: #ffffff;
+  --cinema-fg: #1e1913;
+  --cinema-fg-rgb: 30, 25, 19;
+  --cinema-fg-muted: rgba(30, 25, 19, 0.72);
+  --cinema-accent-fg: #764f10; // >= 5:1 on light washes
+  --cinema-border: rgba(30, 25, 19, 0.11);
+}
+
+[data-bs-theme="dark"] #books,
+[data-bs-theme="dark"] #book,
+[data-bs-theme="dark"] .book-detail-modal,
+[data-bs-theme="dark"] .book-scrollnav-overlay,
+[data-bs-theme="dark"] .books-page .header.fixed-top,
+[data-bs-theme="dark"] .books-page #breadcrumb-bar {
+  --cinema-bg-1: #12100e;
+  --cinema-bg-2: #1b1814;
+  --cinema-bg-3: #26211b;
+  --cinema-surface: #1f1b17;
+  --cinema-fg: #f3ede2;
+  --cinema-fg-rgb: 243, 237, 226;
+  --cinema-fg-muted: rgba(243, 237, 226, 0.74);
+  --cinema-accent-fg: #e2be80;
+  --cinema-border: rgba(243, 237, 226, 0.12);
+}
+
+html:has(body.books-page) {
+  overflow-x: clip;
+}
+
+html body.books-page {
+  background-color: var(--cinema-bg-1);
+  overflow: visible;
+  overflow-x: clip;
+}
+
+#books,
+#book {
   position: relative;
-  z-index: 10;
-  background: var(--book-nav-bg);
-  backdrop-filter: blur(16px) saturate(1.4);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  border: 1px solid rgba(0, 0, 0, 0.07);
-  border-radius: 999px;
-  padding: 0.4rem;
-  margin-bottom: 2rem;
-  box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.04);
+  isolation: isolate;
+  background: radial-gradient(ellipse 120% 55% at 50% 0%, var(--cinema-bg-2), var(--cinema-bg-1) 70%);
+  color: var(--cinema-fg);
+}
 
+// Opaque header surface so nav links remain crisp over the dark spotlight hero
+// in both light and dark themes.
+.books-page .header.fixed-top {
+  background: var(--cinema-bg-1);
+  border-bottom: 1px solid rgba(var(--cinema-fg-rgb), 0.08);
+}
+
+// Minimal editorial breadcrumb bar clearing the fixed header (~70px tall)
+// without the heavy grey pill box in either Light or Dark mode.
+.books-page #breadcrumb-bar,
+html[data-bs-theme="dark"] .books-page #breadcrumb-bar {
+  padding-top: 86px;
+  padding-bottom: 0.55rem;
+
+  @media (max-width: 480px) {
+    padding-top: 78px;
+  }
+
+  .breadcrumbs {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    padding: 0.2rem 0;
+    margin-bottom: 0;
+    font-size: 0.82rem;
+  }
+}
+
+.books-page #books {
+  padding-top: 0;
+}
+
+// ---------------------------------------------------------------------------
+// Featured Spotlight Hero + Interactive 15-Book Featured Shelf
+// ---------------------------------------------------------------------------
+.book-hero {
+  position: relative;
+  isolation: isolate;
+  background-color: $book-hero-scrim;
+  scroll-margin-top: calc(var(--book-header-offset, 80px) + 4.5rem);
+  overflow: hidden;
+  padding: 2.75rem 0 2.75rem;
+  border-top: 1px solid rgba($book-accent, 0.22);
+  border-bottom: 1px solid rgba($book-accent, 0.24);
+
+  @media (max-width: 767.98px) {
+    padding: 2rem 0 2rem;
+  }
+}
+
+.book-hero-backdrop {
+  position: absolute;
+  inset: -6%;
+  z-index: -2;
+  background-size: cover;
+  background-position: center 25%;
+  filter: saturate(1.2) brightness(0.42);
+  transition: opacity 0.35s ease-out;
+}
+
+.book-hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 80% 90% at 22% 50%, rgba($book-accent, 0.11), transparent 70%),
+    linear-gradient(180deg, rgba($book-hero-scrim, 0.78) 0%, rgba($book-hero-scrim, 0.52) 45%, rgba($book-hero-scrim, 0.94) 100%),
+    linear-gradient(90deg, rgba($book-hero-scrim, 0.88) 0%, rgba($book-hero-scrim, 0.45) 58%, rgba($book-hero-scrim, 0.86) 100%);
+}
+
+.book-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: center;
+
+  @media (max-width: 991.98px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+}
+
+.book-hero-eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1.15rem;
+}
+
+.book-hero-eyebrow {
+  margin: 0;
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: $book-accent;
+}
+
+.book-hero-counter {
+  font-size: 0.73rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: rgba($book-accent, 0.14);
+  border: 1px solid rgba($book-accent, 0.3);
+  color: $book-hero-fg;
+  font-variant-numeric: tabular-nums;
+}
+
+.book-hero-frame {
+  display: flex;
+  align-items: center;
+  gap: 2.25rem;
+
+  // Phones: small cover beside title/author/category, summary and actions below.
+  @media (max-width: 575.98px) {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    gap: 0 1.35rem;
+
+    .book-hero-info {
+      display: contents;
+    }
+
+    .book-hero-poster {
+      grid-row: 1 / span 3;
+    }
+
+    .book-hero-title,
+    .book-hero-meta,
+    .book-hero-cat {
+      grid-column: 2;
+      justify-self: start;
+    }
+
+    .book-hero-summary,
+    .book-hero-actions {
+      grid-column: 1 / -1;
+    }
+
+    .book-hero-summary {
+      margin-top: 1.1rem;
+    }
+  }
+}
+
+.book-hero-poster {
+  flex: 0 0 auto;
+  position: relative;
+  width: 196px;
+  aspect-ratio: 2 / 3;
+  perspective: 1400px;
+  background: transparent;
+
+  .book-3d {
+    --book-thickness: 26px;
+  }
+
+  @media (max-width: 575.98px) {
+    width: 104px;
+  }
+}
+
+.book-hero-info {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.book-hero-title {
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  font-size: clamp(1.45rem, calc(1.05rem + 1.6vw), 2.35rem);
+  line-height: 1.16;
+  color: $book-hero-fg;
+  margin-bottom: 0.45rem;
+}
+
+.book-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.95rem;
+  color: $book-hero-fg-muted;
+}
+
+.book-hero-authors {
+  font-weight: 500;
+  color: rgba(246, 241, 230, 0.9);
+}
+
+.book-hero-year {
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.book-hero-cat {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 0.85rem;
+  padding: 0.22rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: lighten($book-accent, 10%);
+  background: rgba($book-accent, 0.14);
+  border: 1px solid rgba($book-accent, 0.28);
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    background: rgba($book-accent, 0.26);
+    border-color: $book-accent;
+    color: $book-hero-fg;
+    text-decoration: none;
+  }
+}
+
+.book-hero-summary {
+  max-width: 50ch;
+  font-size: 0.95rem;
+  line-height: 1.58;
+  color: $book-hero-fg-muted;
+  margin-bottom: 1.25rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.book-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.book-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.55rem 1.25rem;
+  border-radius: 999px;
+  background: var(--bs-primary);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    background: $book-primary-hover;
+    color: #fff;
+    text-decoration: none;
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $book-hero-fg;
+    outline-offset: 2px;
+  }
+}
+
+.book-hero-goodreads {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.55rem 1.15rem;
+  border-radius: 999px;
+  border: 1px solid rgba($book-hero-fg, 0.3);
+  color: $book-hero-fg;
+  font-weight: 600;
+  font-size: 0.88rem;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $book-accent;
+    background: rgba($book-accent, 0.16);
+    color: $book-hero-fg;
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $book-accent;
+    outline-offset: 2px;
+  }
+}
+
+// Right-hand curated shelf matrix (5x3 on desktop, swipe strip on tablet/phone)
+.book-hero-rail {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 16px;
+  padding: 1rem 1.1rem 1.1rem;
+  box-shadow: 0 20px 44px -24px rgba(0, 0, 0, 0.75);
+}
+
+.book-hero-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.8rem;
+}
+
+.book-hero-rail-title {
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: $book-hero-fg;
+}
+
+.book-hero-rail-sub {
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  color: $book-hero-fg-muted;
+}
+
+.book-hero-rail-controls {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.book-hero-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba($book-hero-fg, 0.24);
+  background: rgba(255, 255, 255, 0.05);
+  color: $book-hero-fg;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+
+  &:hover,
+  &:focus-visible {
+    background: rgba($book-accent, 0.25);
+    border-color: $book-accent;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $book-accent;
+    outline-offset: 2px;
+  }
+}
+
+.book-hero-rail-track {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.6rem;
+
+  @media (max-width: 991.98px) {
+    display: flex;
+    overflow-x: auto;
+    gap: 0.6rem;
+    padding: 0.15rem 0.1rem 0.25rem;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}
+
+.book-hero-pick {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0.88;
+  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.6);
+  transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+
+  @media (max-width: 991.98px) {
+    flex: 0 0 56px;
+    scroll-snap-align: start;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+
+  &.is-active {
+    opacity: 1;
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 2px $book-accent, 0 8px 18px -6px rgba(0, 0, 0, 0.8);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $book-hero-fg;
+    outline-offset: 2px;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Editorial Intro + Instant Library Search & Filter Toolbar
+// ---------------------------------------------------------------------------
+.book-header-band {
+  padding-top: 2rem;
+  padding-bottom: 1.35rem;
+}
+
+.book-intro-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
+  gap: 2rem;
+  align-items: start;
+
+  @media (max-width: 991.98px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+
+    .book-toolbar {
+      order: -1;
+    }
+  }
+}
+
+.books-page .book-intro {
+  max-width: 62ch;
+  margin-bottom: 0;
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+
+#books .lead {
+  color: var(--cinema-fg-muted);
+
+  strong {
+    color: var(--cinema-fg);
+  }
+}
+
+.book-toolbar {
+  background: var(--cinema-surface);
+  border: 1px solid var(--cinema-border);
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  box-shadow: 0 10px 26px -18px rgba(0, 0, 0, 0.22);
+}
+
+.book-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.65rem;
+}
+
+.book-search-icon {
+  position: absolute;
+  left: 0.8rem;
+  color: var(--cinema-fg-muted);
+  pointer-events: none;
+}
+
+.book-search-input {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.45rem 2.3rem 0.45rem 2.35rem;
+  border-radius: 10px;
+  border: 1px solid var(--cinema-border);
+  background: var(--cinema-bg-1);
+  color: var(--cinema-fg);
+  font-size: 0.88rem;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+
+  &::placeholder {
+    color: rgba(var(--cinema-fg-rgb), 0.52);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $book-accent;
+    box-shadow: 0 0 0 3px rgba($book-accent, 0.22);
+  }
+
+  &::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}
+
+.book-search-kbd {
+  position: absolute;
+  right: 0.65rem;
+  padding: 0.1rem 0.42rem;
+  border-radius: 5px;
+  border: 1px solid var(--cinema-border);
+  background: var(--cinema-bg-2);
+  color: var(--cinema-fg-muted);
+  font-size: 0.72rem;
+  font-family: inherit;
+  line-height: 1.3;
+  pointer-events: none;
+
+  @media (hover: none), (pointer: coarse) {
+    display: none;
+  }
+}
+
+.book-search-wrap:focus-within .book-search-kbd,
+.book-search-wrap.has-query .book-search-kbd {
+  display: none;
+}
+
+.book-search-clear {
+  position: absolute;
+  right: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(var(--cinema-fg-rgb), 0.08);
+  color: var(--cinema-fg);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(var(--cinema-fg-rgb), 0.16);
+  }
+}
+
+.book-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.book-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  min-height: 2.15rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--cinema-border);
+  background: var(--cinema-bg-1);
+  color: var(--cinema-fg-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+
+  &:hover {
+    border-color: var(--cinema-accent-fg);
+    color: var(--cinema-fg);
+  }
+
+  &.is-active {
+    background: var(--bs-primary);
+    border-color: var(--bs-primary);
+    color: #fff;
+
+    .book-filter-count {
+      background: rgba(0, 0, 0, 0.18);
+      color: #fff;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cinema-accent-fg);
+    outline-offset: 2px;
+  }
+}
+
+.book-filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.06rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(var(--cinema-fg-rgb), 0.08);
+  color: var(--cinema-fg-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.book-filter-status {
+  margin: 0.6rem 0 0;
+  font-size: 0.78rem;
+  color: var(--cinema-accent-fg);
+  font-weight: 600;
+
+  &:empty {
+    margin: 0;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Sticky category navigation (flush, opaque when pinned, smart overflow cues)
+// ---------------------------------------------------------------------------
+.book-nav-shell {
+  margin-bottom: 2rem;
+}
+
+.book-nav {
+  --book-nav-surface: var(--cinema-surface);
+  position: relative;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  background: var(--book-nav-surface);
+  border: 1px solid var(--cinema-border);
+  border-radius: 14px;
+  padding: 0.38rem 0.45rem;
+  box-shadow: 0 8px 24px -16px rgba(0, 0, 0, 0.2);
+
+  // Full-width, 100% opaque pinned sub-bar directly flush with the fixed top
+  // header: zero 1px peek-through gap and zero text bleed-through.
   &.is-pinned {
+    --book-nav-surface: var(--cinema-bg-1);
     position: fixed;
-    top: var(--book-header-offset, 90px);
+    top: var(--book-header-offset, 80px);
+    left: 0;
+    right: 0;
+    width: 100%;
     border-radius: 0;
     border-width: 0 0 1px;
     margin-bottom: 0;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    // books.js sets the inset to the left edge of the in-flow nav's column.
+    padding: 0.4rem var(--book-nav-inset, 1rem);
+    background: var(--cinema-bg-1);
+    box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.22);
   }
 
-  // The pill strip scrolls horizontally on every breakpoint (it never
-  // wraps, see .book-nav-list), so fade the bar's own background over its
-  // edges to hint there's more to scroll to.
+  // Edge fade masks appear ONLY when there are off-screen pills in that
+  // direction (`.has-scroll-left` / `.has-scroll-right`), backing the
+  // floating arrow buttons cleanly so pills fade out before the arrow.
   &::before,
   &::after {
     content: "";
     position: absolute;
-    top: 1px;
-    bottom: 1px;
-    width: 2rem;
-    z-index: 1;
+    top: 2px;
+    bottom: 2px;
+    width: 3.6rem;
+    z-index: 2;
     pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease;
   }
 
   &::before {
-    left: 1px;
-    background: linear-gradient(to right, var(--book-nav-fade), transparent);
+    left: 2px;
+    border-radius: 12px 0 0 12px;
+    background: linear-gradient(to right, var(--book-nav-surface) 52%, transparent);
   }
 
   &::after {
-    right: 1px;
-    background: linear-gradient(to left, var(--book-nav-fade), transparent);
+    right: 2px;
+    border-radius: 0 12px 12px 0;
+    background: linear-gradient(to left, var(--book-nav-surface) 52%, transparent);
   }
+
+  &.is-pinned::before {
+    left: var(--book-nav-inset, 1rem);
+    border-radius: 0;
+  }
+
+  &.is-pinned::after {
+    right: var(--book-nav-inset, 1rem);
+    border-radius: 0;
+  }
+
+  &.has-scroll-left::before {
+    opacity: 1;
+  }
+
+  &.has-scroll-right::after {
+    opacity: 1;
+  }
+}
+
+.book-nav-arrow {
+  display: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--cinema-border);
+  background: var(--cinema-bg-1);
+  color: var(--cinema-fg);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 3;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  transition: opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+
+  &--prev {
+    left: 0.45rem;
+  }
+
+  &--next {
+    right: 0.45rem;
+  }
+
+  .book-nav.is-pinned &--prev {
+    left: var(--book-nav-inset, 1rem);
+  }
+
+  .book-nav.is-pinned &--next {
+    right: var(--book-nav-inset, 1rem);
+  }
+
+  &:hover {
+    border-color: $book-accent;
+    background: rgba($book-accent, 0.16);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    display: inline-flex;
+  }
+}
+
+.book-nav:not(.has-scroll-left) .book-nav-arrow--prev,
+.book-nav:not(.has-scroll-right) .book-nav-arrow--next {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .book-nav-spacer {
@@ -88,23 +852,30 @@ $book-accent: #478079;
 
 .book-nav-list {
   display: flex;
+  flex: 1 1 auto;
   flex-wrap: nowrap;
   overflow-x: auto;
-  gap: 0.5rem;
+  gap: 0.45rem;
   list-style: none;
   margin: 0;
-  padding: 0 0.25rem;
   -ms-overflow-style: none;
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
     display: none;
   }
+
+  // Outranks the theme's `ul` indent.
+  .book-nav & {
+    padding: 0;
+  }
 }
 
 .book-nav-list .book-nav-item {
-  // The theme paints a 6px dot on every `.section li::before` (specificity
-  // 0,1,2) — suppress it inside the pill nav with a stronger selector.
+  // The theme's list spacing would push the pills off-centre.
+  margin: 0;
+  padding: 0;
+
   &::before {
     content: none;
     display: none;
@@ -113,82 +884,210 @@ $book-accent: #478079;
 
 .book-nav-item {
   flex: 0 0 auto;
+
+  &.is-empty {
+    display: none;
+  }
 }
 
 .book-nav-link {
   display: inline-flex;
   align-items: center;
+  gap: 0.4rem;
   white-space: nowrap;
-  color: #5b6169;
+  color: var(--cinema-fg-muted);
   text-decoration: none;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 500;
-  padding: 0.45rem 1rem;
+  min-height: 2.35rem;
+  padding: 0.38rem 0.85rem;
   border-radius: 999px;
-  border: 1px solid rgba(0, 0, 0, 0.09);
-  background: transparent;
-  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-
-  @media (max-width: 991.98px) {
-    min-height: 40px;
-  }
+  border: 1px solid rgba(var(--cinema-fg-rgb), 0.1);
+  background: rgba(var(--cinema-fg-rgb), 0.035);
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 
   &:hover {
-    border-color: $book-accent;
-    color: $book-accent;
+    border-color: var(--cinema-accent-fg);
+    color: var(--cinema-fg);
+    text-decoration: none;
   }
 
   &.active {
-    background: $book-accent;
+    background: var(--bs-primary);
     color: #fff;
-    border-color: $book-accent;
-    box-shadow: 0 4px 10px -3px rgba(71, 128, 121, 0.55);
+    border-color: var(--bs-primary);
+    font-weight: 600;
+
+    .book-nav-count {
+      background: rgba(0, 0, 0, 0.18);
+      color: #fff;
+    }
   }
 
   &:focus-visible {
-    outline: 2px solid $book-accent;
+    outline: 2px solid var(--cinema-accent-fg);
     outline-offset: 2px;
   }
 }
 
+.book-nav-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.3rem;
+  padding: 0.05rem 0.38rem;
+  border-radius: 999px;
+  background: rgba(var(--cinema-fg-rgb), 0.08);
+  color: var(--cinema-fg-muted);
+  font-size: 0.71rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 // ---------------------------------------------------------------------------
-// Category sections
+// Empty filter state + Category sections ("Acts")
 // ---------------------------------------------------------------------------
+.book-empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  margin-bottom: 2rem;
+  border-radius: 16px;
+  border: 1px dashed var(--cinema-border);
+  background: var(--cinema-surface);
+}
+
+.book-empty-title {
+  font-size: 1.05rem;
+  color: var(--cinema-fg-muted);
+  margin-bottom: 1rem;
+}
+
+.book-empty-reset {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.4rem;
+  padding: 0.45rem 1.15rem;
+  border-radius: 999px;
+  border: 0;
+  background: var(--bs-primary);
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background: $book-primary-hover;
+  }
+}
+
+// Sections of one or two books take half the row on wide screens, so small
+// neighbours sit side by side. The gap equals the card grid's gutter (g-md-4),
+// which makes 40% of a half row exactly one column of the five-column grid.
+.book-categories {
+  @media (min-width: 1200px) {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+  }
+}
+
+.book-section {
+  @media (min-width: 1200px) {
+    flex: 0 0 100%;
+    min-width: 0;
+
+    &--compact {
+      flex-basis: calc(50% - 0.75rem);
+
+      .book-item {
+        flex: 0 0 40%;
+        width: 40%;
+      }
+    }
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.book-empty-state {
+  flex: 0 0 100%;
+}
 
 .book-category {
-  margin-top: 1rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 2px solid #eee;
-  scroll-margin-top: calc(var(--book-header-offset, 90px) + 4.5rem);
+  margin-top: 0.75rem;
+  margin-bottom: 1.35rem;
+  padding-bottom: 0;
+  border-bottom: 0;
+  scroll-margin-top: calc(var(--book-header-offset, 80px) + 4.5rem);
+
+  &::after {
+    content: "";
+    display: block;
+    margin-top: 0.75rem;
+    height: 1px;
+    background: linear-gradient(90deg, rgba($book-accent, 0.55), rgba($book-accent, 0.1) 60%, transparent);
+  }
 
   &-anchor {
+    display: block;
     color: inherit;
     text-decoration: none;
 
     &:hover {
       text-decoration: none;
       .icon {
-        opacity: 1;
+        opacity: 0.85;
       }
-    }
-
-    .icon {
-      opacity: 0.3;
-      font-size: 0.8em;
-      transition: opacity 0.2s ease-in-out;
     }
   }
 }
 
-// ---------------------------------------------------------------------------
-// Bookshelf grid + cards
-// ---------------------------------------------------------------------------
+.book-category-eyebrow {
+  display: block;
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--cinema-accent-fg);
+  margin-bottom: 0.3rem;
+}
 
+.book-category-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  font-size: clamp(1.25rem, calc(1.02rem + 0.9vw), 1.8rem);
+  font-weight: 400;
+  color: var(--cinema-fg);
+
+  .icon {
+    opacity: 0.25;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.72em;
+    color: var(--cinema-accent-fg);
+    transition: opacity 0.2s ease;
+  }
+}
+
+.book-section--wishlist .book-category::after {
+  height: 0;
+  background: none;
+  border-top: 1px dashed rgba(var(--cinema-fg-rgb), 0.28);
+}
+
+// ---------------------------------------------------------------------------
+// Bookshelf grid + clean uncluttered cards
+// ---------------------------------------------------------------------------
 .book-item {
-  // Lets the active book's scale-up lift paint over neighboring grid cells
-  // instead of being clipped at the column/row boundary.
   display: flex;
   overflow: visible;
+
+  &[hidden] {
+    display: none !important;
+  }
 }
 
 .book-grid {
@@ -200,48 +1099,17 @@ $book-accent: #478079;
   display: flex;
   flex-direction: column;
   width: 100%;
-  // Raised only while "active" (see below) so the lifted book paints over
-  // its neighbors instead of being overpainted by later siblings in DOM
-  // order. The delay on the way back down is a discrete-property transition
-  // trick: it keeps the card elevated for as long as its shrink-back
-  // transform/box-shadow transition takes, then drops in one step, so it
-  // never dips behind a neighbor mid-settle.
   transition: z-index 0s 0.2s;
-
-  &--featured .book-cover-frame {
-    box-shadow: 0 0 0 3px $book-accent, 0 6px 16px rgba(0, 0, 0, 0.18);
-  }
 }
 
-// "Active" = hovered, or the in-card link is keyboard-focused (`:has()` is
-// needed here because the focus lands on a descendant, not the card itself).
 .book-card:hover,
 .book-card:has(.book-card-link:focus-visible) {
-  z-index: 20;
+  z-index: 15;
   transition: z-index 0s;
 }
 
-// The theme ships `.goodreads-search { margin-left: 64px }` (meant for its
-// own book-list rows) — it shoves the "g" out of our circular badge and pill
-// buttons. Zero it inside every goodreads-link context.
 .goodreads-link .goodreads-search {
   margin-left: 0;
-}
-
-.book-badge {
-  position: absolute;
-  top: 0.4rem;
-  left: 0.4rem;
-  z-index: 2;
-  background: $book-accent;
-  color: #fff;
-  font-size: 0.65rem;
-  font-weight: 600;
-  line-height: 1;
-  padding: 0.3rem 0.5rem;
-  border-radius: 999px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-  pointer-events: none;
 }
 
 .book-card-link {
@@ -249,9 +1117,10 @@ $book-accent: #478079;
   display: flex;
   flex-direction: column;
   width: 100%;
+  height: 100%;
   color: inherit;
   text-decoration: none;
-  border-radius: 6px;
+  border-radius: 8px;
 
   &:hover,
   &:focus {
@@ -260,37 +1129,47 @@ $book-accent: #478079;
   }
 
   &:focus-visible {
-    outline: 2px solid $book-accent;
-    outline-offset: 2px;
+    outline: 2px solid var(--cinema-accent-fg);
+    outline-offset: 4px;
   }
 }
 
+// No flat 2D rectangle background or box-shadow behind the tilted 3D cover:
+// the 3D hardcover casts its own grounded perspective shadow in 3D space.
 .book-cover-frame {
   position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 2 / 3;
-  background: #e9ecef;
-  border-radius: 6px;
+  padding: 0.25rem 0.35rem 0.45rem;
+  background: transparent;
   overflow: visible;
-  box-shadow: 0 10px 16px -8px rgba(0, 0, 0, 0.35);
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease-in-out;
-  perspective: 1200px;
-  // Left-anchored so the scale-up grows the frame toward the right, in the
-  // same direction the cover swings open — the growth reaches into the
-  // grid gutter and over the next card instead of being absorbed evenly
-  // and invisibly on both sides.
-  transform-origin: left center;
+  perspective: 1100px;
+  transform-origin: center center;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+
+  // Subtle ambient warm halo on hover/focus
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -10%;
+    z-index: 0;
+    background: radial-gradient(closest-side, rgba($book-accent, 0.28), rgba($book-accent, 0) 75%);
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+    pointer-events: none;
+  }
 }
 
-// The lift: scale + rise + a stronger shadow, so the book feels picked up
-// off the shelf. This is the frame's own transform, entirely separate from
-// the cover's flip transform (`.book-3d` / `.book-3d-cover` below), so the
-// two compose naturally instead of fighting over one `transform` property.
-.book-card:hover .book-cover-frame,
-.book-card-link:focus-visible .book-cover-frame {
-  transform: translateY(-8px) scale(1.2);
-  box-shadow: 0 28px 44px -14px rgba(0, 0, 0, 0.48);
+@media (hover: hover) and (pointer: fine) {
+  .book-card:hover .book-cover-frame,
+  .book-card-link:focus-visible .book-cover-frame {
+    transform: translateY(-6px) scale(1.035);
+
+    &::before {
+      opacity: 1;
+    }
+  }
 }
 
 .book-cover {
@@ -301,330 +1180,263 @@ $book-accent: #478079;
 }
 
 // ---------------------------------------------------------------------------
-// 3D book object (Stripe Press inspired): a CSS box with a front cover face,
-// a spine (left edge) and a pages edge (right edge). Shared by the grid
-// summary card (`.book-cover-frame`) and the single book page
-// (`.book-single-cover-frame`), both of which set `perspective` and host a
-// `.book-3d` scene sized to fill them.
+// True Physical 3D Hardcover Volume (Stripe Press / Apple Books inspired)
+// All depth faces extrude along -Z (`[ -var(--book-thickness), 0 ]`), so
+// neither the spine nor the paper block ever juts +Z in front of the cover
+// or crops cover typography.
 // ---------------------------------------------------------------------------
-
 .book-3d {
-  --book-thickness: 22px;
+  --book-thickness: 20px;
+  --book-ry: 17deg;
+  --book-rx: 2deg;
   position: absolute;
-  inset: 0;
+  inset: 0.2rem 0.45rem 0.45rem 0.55rem;
   z-index: 1;
   transform-style: preserve-3d;
-  transform: rotateY(25deg);
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: rotateY(var(--book-ry)) rotateX(var(--book-rx));
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
+
+  &.is-tilting {
+    transition: transform 0.12s ease-out;
+  }
 }
 
-// The front cover is a hinge: `.book-3d-cover` rotates open around its left
-// edge (the spine) to reveal `.book-3d-page` behind it. `-face` (the cover
-// artwork) and `-back` (the inside of the cover) are opposite sides of the
-// same hinged panel, each hidden via `backface-visibility` once they rotate
-// past 90deg — that's what keeps the cover art from appearing mirrored.
+.book-hero-poster .book-3d,
+.book-single-cover-frame .book-3d,
+.book-detail-3d-frame .book-3d {
+  inset: 0;
+}
+
+// Grounded shelf shadow beneath the book
+.book-3d-shadow {
+  position: absolute;
+  left: 4%;
+  right: 2%;
+  bottom: -4px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0) 72%);
+  transform: translateZ(calc(-1 * var(--book-thickness))) rotateX(78deg);
+  pointer-events: none;
+}
+
+// Rear hardcover board at z = -thickness
+.book-3d-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px 4px 4px 2px;
+  background: var(--spine-c2, #221e1a);
+  transform: translateZ(calc(-1 * var(--book-thickness)));
+  box-shadow: 0 16px 26px -8px rgba(0, 0, 0, 0.46), -4px 8px 16px -8px rgba(0, 0, 0, 0.3);
+}
+
+// Left bound spine: `rotateY(-90deg) translateX(-100%)` places it at x = 0,
+// z in [-thickness, 0] with outward normal (-1, 0, 0).
+.book-3d-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--book-thickness);
+  transform-origin: left center;
+  transform: rotateY(-90deg) translateX(-100%);
+  border-radius: 2px 0 0 2px;
+  background: linear-gradient(
+    90deg,
+    var(--spine-c2, #1f1b17) 0%,
+    var(--spine-c1, #463f37) 36%,
+    var(--spine-c1, #463f37) 70%,
+    var(--spine-c2, #1f1b17) 100%
+  );
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.14), inset 1px 0 2px rgba(0, 0, 0, 0.36);
+}
+
+// Right fore-edge paper block: slightly inset inside the hardcover boards,
+// `rotateY(90deg) translateX(100%)` places it at x = width - 1px,
+// z in [-(thickness - 2px), 0] with outward normal (+1, 0, 0).
+.book-3d-pages {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  right: 1px;
+  width: calc(var(--book-thickness) - 2px);
+  transform-origin: right center;
+  transform: rotateY(90deg) translateX(100%);
+  background: repeating-linear-gradient(
+    to bottom,
+    #f6f0e3 0px,
+    #f6f0e3 2px,
+    #ded5c2 2px,
+    #ded5c2 3px
+  );
+  box-shadow: inset 3px 0 6px rgba(0, 0, 0, 0.18), inset -2px 0 4px rgba(0, 0, 0, 0.1);
+}
+
 .book-3d-cover {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transform-origin: left center;
-  transform: rotateY(0deg);
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
 }
 
 .book-3d-cover-face {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: 3px;
-  background: #e9ecef;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-  backface-visibility: hidden;
+  border-radius: 2px 4px 4px 2px;
+  background: var(--cinema-bg-3);
 
+  // French-joint bookbinding hinge crease + subtle board rim
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.26) 0px,
+      rgba(0, 0, 0, 0.22) 3px,
+      rgba(255, 255, 255, 0.18) 5px,
+      rgba(0, 0, 0, 0.04) 8px,
+      transparent 12px
+    );
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+    pointer-events: none;
+  }
+
+  // Pointer-tracked specular sheen
   &::after {
     content: "";
     position: absolute;
     inset: 0;
+    z-index: 2;
     background: radial-gradient(
-      circle at var(--sheen-x, 50%) var(--sheen-y, 15%),
-      rgba(255, 255, 255, 0.55),
-      rgba(255, 255, 255, 0) 45%
+      circle at var(--sheen-x, 38%) var(--sheen-y, 18%),
+      rgba(255, 255, 255, 0.26),
+      rgba(255, 255, 255, 0) 56%
     );
     opacity: 0;
-    mix-blend-mode: overlay;
-    transition: opacity 0.3s ease-in-out;
+    transition: opacity 0.25s ease;
     pointer-events: none;
   }
 }
 
-.book-3d-cover-back {
-  position: absolute;
-  inset: 0;
-  border-radius: 3px;
-  transform: rotateY(180deg);
-  backface-visibility: hidden;
-  background: linear-gradient(135deg, #f2ecdc 0%, #e6ddc4 100%);
-  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.18), inset 0 0 0 1px rgba(0, 0, 0, 0.06);
-}
-
-// The inner page sits directly behind the cover (a hair back on the z-axis
-// so it never z-fights with the cover face) and only fades in once the
-// cover has swung far enough open to be believable.
-.book-3d-page {
-  position: absolute;
-  inset: 0;
-  transform: translateZ(-1px);
-  border-radius: 3px;
-  background: #f8f5ec;
-  box-shadow: inset 6px 0 10px -6px rgba(0, 0, 0, 0.3);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  padding: 0.7rem 0.65rem;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.35s ease-in-out 0.15s;
-}
-
-// Featured books: the inner page itself carries the "featured" signal via a
-// warm gilt-paper tint, so the badge does not need to fight the text.
-.book-card--featured .book-3d-page {
-  background: #f6ecd2;
-}
-
-// When the cover opens (hover / keyboard focus), the floating affordances
-// pinned to the cover (goodreads badge, featured badge) would float oddly
-// over the revealed inner page — fade them out.
-.goodreads-link,
-.book-badge {
-  transition: opacity 0.2s ease-in-out;
-}
-
-.book-card:hover .goodreads-link,
-.book-card:has(.book-card-link:focus-visible) .goodreads-link,
-.book-card:hover .book-badge,
-.book-card:has(.book-card-link:focus-visible) .book-badge {
-  opacity: 0;
-}
-
-.book-3d-page-text {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 0.72rem;
-  line-height: 1.35;
-  color: #33302a;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 11;
-  -webkit-box-orient: vertical;
-}
-
-.book-3d-page-cta {
-  margin-top: auto;
-  padding-top: 0.4rem;
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: $book-accent;
-}
-
-// Flip is desktop-only: a real hover that can linger, on a pointer precise
-// enough that the "click to read more" affordance means something. Touch
-// devices never match `(hover: hover)`, so tapping just opens the dialog as
-// before, with no flip in the way.
+// Desktop hover & keyboard focus: turn the book smoothly toward the viewer
+// (revealing the cream page-block edge when rotated negative, or tracking the
+// cursor across the cover) without swinging out of its grid column.
 @media (hover: hover) and (pointer: fine) {
-  .book-card:hover .book-3d,
-  .book-card-link:focus-visible .book-3d,
-  .book-single-cover-frame:hover .book-3d,
-  .book-single-cover-frame:focus-within .book-3d {
-    transform: rotateY(6deg);
-  }
-
-  .book-card:hover .book-3d-cover,
-  .book-card-link:focus-visible .book-3d-cover,
-  .book-single-cover-frame:hover .book-3d-cover,
-  .book-single-cover-frame:focus-within .book-3d-cover {
-    transform: rotateY(-150deg);
+  .book-card:hover .book-3d:not(.is-tilting),
+  .book-card-link:focus-visible .book-3d {
+    --book-ry: -11deg;
+    --book-rx: 3deg;
   }
 
   .book-card:hover .book-3d-cover-face::after,
   .book-card-link:focus-visible .book-3d-cover-face::after,
-  .book-single-cover-frame:hover .book-3d-cover-face::after,
-  .book-single-cover-frame:focus-within .book-3d-cover-face::after {
-    opacity: 1;
-  }
-
-  .book-card:hover .book-3d-page,
-  .book-card-link:focus-visible .book-3d-page,
-  .book-single-cover-frame:hover .book-3d-page,
-  .book-single-cover-frame:focus-within .book-3d-page {
+  .book-3d.is-tilting .book-3d-cover-face::after {
     opacity: 1;
   }
 }
 
-.book-3d-spine,
-.book-3d-pages {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: var(--book-thickness);
-}
-
-.book-3d-spine {
-  left: 0;
-  transform-origin: left center;
-  transform: rotateY(-90deg);
-  border-radius: 3px 0 0 3px;
-  background: linear-gradient(
-    100deg,
-    var(--spine-c1, #3d3d3d) 0%,
-    var(--spine-c2, #1c1c1c) 100%
-  );
-}
-
-.book-3d-pages {
-  right: 0;
-  transform-origin: right center;
-  transform: rotateY(90deg);
-  border-radius: 0 3px 3px 0;
-  background: repeating-linear-gradient(
-    to bottom,
-    #f6f2e9,
-    #f6f2e9 2px,
-    #e4dfd0 2px,
-    #e4dfd0 3px
-  );
-}
-
-// Touch/coarse-pointer devices: no pointer to track, so the hover/sheen
-// interaction is disabled. The resting tilt is kept so the 3D effect is
-// still visible on touch screens.
 @media (hover: none), (pointer: coarse) {
-  .book-3d-cover::after {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .book-3d,
-  .book-3d-cover {
-    transform: rotateY(0deg) !important;
-    transition: none !important;
-  }
-
-  .book-3d-spine,
-  .book-3d-pages {
-    display: none;
-  }
-
   .book-3d-cover-face::after {
     display: none;
   }
-
-  .book-3d-page {
-    opacity: 0 !important;
-    transition: none !important;
-  }
-
-  .book-cover-frame,
-  .book-single-cover-frame {
-    transition: none !important;
-  }
-
-  .book-card-link:active .book-cover-frame {
-    transform: none !important;
-    box-shadow: none !important;
-  }
-
-  .book-spine-ghost {
-    display: none !important;
-  }
-
-  .book-detail-cover,
-  .book-detail-cover-img,
-  .book-detail-content,
-  .book-detail-authors,
-  .book-detail-year,
-  .book-detail-links {
-    transform: none !important;
-    opacity: 1 !important;
-    transition: none !important;
-  }
-
-  .book-detail-cover::after {
-    display: none !important;
-  }
 }
 
+// ---------------------------------------------------------------------------
+// Card metadata below the 3D book (clean hierarchy, inline Selection badge)
+// ---------------------------------------------------------------------------
 .book-meta-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
   min-width: 0;
-  margin-top: 0.5rem;
+  margin-top: 0.45rem;
+  padding: 0 0.2rem;
+}
+
+.book-badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.2rem;
+  margin-bottom: 0.3rem;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  background: rgba($book-accent, 0.2);
+  border: 1px solid rgba($book-accent, 0.45);
+  color: var(--cinema-accent-fg);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
 }
 
 .book-title {
-  font-size: 0.95rem;
-  line-height: 1.3;
+  font-size: 0.93rem;
+  font-weight: 600;
+  line-height: 1.32;
   margin-bottom: 0.2rem;
+  color: var(--cinema-fg);
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+  transition: color 0.18s ease;
+}
+
+.book-card:hover .book-title,
+.book-card-link:focus-visible .book-title {
+  color: var(--cinema-accent-fg);
 }
 
 .book-author {
   font-size: 0.82rem;
-  color: #6c757d;
-  margin-bottom: 0;
+  font-weight: 400;
+  color: var(--cinema-fg-muted);
+  margin-bottom: 0.25rem;
   overflow: hidden;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
 }
 
-.book-year {
-  display: block;
-  font-size: 0.78rem;
-  color: #6c757d;
-  margin-top: 0.1rem;
-}
-
-.goodreads-link {
-  position: absolute;
-  top: 0.4rem;
-  right: 0.4rem;
-  z-index: 3;
+.book-meta-foot {
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 1.9rem;
-  height: 1.9rem;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 50%;
-  opacity: 0.85;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-  transition: opacity 0.2s ease-in-out, background-color 0.2s ease-in-out;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.1rem;
+}
 
-  &:hover,
-  &:focus-visible {
-    opacity: 1;
-    background: #fff;
-  }
+.book-year {
+  font-size: 0.77rem;
+  color: rgba(var(--cinema-fg-rgb), 0.64);
+  font-variant-numeric: tabular-nums;
+}
 
-  &:focus-visible {
-    outline: 2px solid $book-accent;
-    outline-offset: 2px;
+.book-note-cue {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--cinema-accent-fg);
+  opacity: 0.78;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+
+  &--queue {
+    color: var(--cinema-fg-muted);
+    font-weight: 500;
   }
 }
 
-.book-related-heading {
-  margin-top: 2rem;
-  font-size: 1.2rem;
+.book-card:hover .book-note-cue,
+.book-card-link:focus-visible .book-note-cue {
+  opacity: 1;
+  transform: translateX(2px);
 }
 
-// On narrow phones, the nested `.container-fluid.px-4 > .container` padding
-// leaves very little room for a 2-column grid, which is what was causing
-// titles/authors to be truncated to a few characters. Trim it down so each
-// column has enough width to actually wrap text legibly.
 @media (max-width: 420px) {
   #books .container-fluid.px-4 {
     padding-left: 0.75rem !important;
@@ -642,75 +1454,286 @@ $book-accent: #478079;
 }
 
 // ---------------------------------------------------------------------------
-// Full-screen / centered book detail dialog (Bootstrap modal, JS-injected)
+// Two-Column 3D Reading Room Modal (Bootstrap modal, JS-injected)
+// Sticky `.modal-footer` keeps Goodreads, Permalink, and Prev/Next book
+// navigation visible above the fold even on long multi-paragraph notes.
 // ---------------------------------------------------------------------------
-
 .book-detail-modal {
+  .modal-dialog {
+    @media (min-width: 768px) {
+      max-width: 760px;
+    }
+  }
+
+  .modal-content {
+    --bs-modal-bg: var(--cinema-surface);
+    --bs-modal-color: var(--cinema-fg);
+    --bs-modal-border-color: var(--cinema-border);
+    --bs-modal-header-border-color: var(--cinema-border);
+    --bs-modal-footer-border-color: var(--cinema-border);
+    border-radius: 16px;
+    box-shadow: 0 28px 64px -20px rgba(0, 0, 0, 0.55);
+
+    @media (max-width: 575.98px) {
+      border-radius: 0;
+    }
+  }
+
+  .modal-header {
+    padding: 1.1rem 1.35rem 0.9rem;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
   .modal-title {
-    font-size: 1.15rem;
+    font-size: clamp(1.15rem, calc(1rem + 0.6vw), 1.45rem);
+    line-height: 1.25;
   }
 
   .modal-body {
-    padding-top: 0.5rem;
+    padding: 1.25rem 1.35rem;
+  }
+
+  .modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    padding: 0.8rem 1.35rem;
+    background: var(--cinema-bg-2);
+  }
+}
+
+[data-bs-theme="dark"] .book-detail-modal .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+.book-detail-title {
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  color: var(--cinema-fg);
+}
+
+.book-detail-layout {
+  @media (min-width: 768px) {
+    display: grid;
+    grid-template-columns: 196px minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: start;
   }
 }
 
 .book-detail-cover {
   text-align: center;
   margin-bottom: 1rem;
+
+  @media (min-width: 768px) {
+    position: sticky;
+    top: 0.25rem;
+    margin-bottom: 0;
+    padding: 0.25rem 0.35rem 0.5rem;
+  }
+}
+
+// Desktop 3D book frame inside the modal
+@media (min-width: 768px) {
+  .book-detail-3d-frame {
+    position: relative;
+    width: 180px;
+    margin: 0 auto;
+    aspect-ratio: 2 / 3;
+    perspective: 1300px;
+
+    .book-3d {
+      --book-thickness: 24px;
+    }
+  }
+}
+
+@media (max-width: 767.98px) {
+  .book-detail-3d-frame {
+    .book-3d {
+      position: static;
+      transform: none !important;
+    }
+
+    .book-3d-shadow,
+    .book-3d-back,
+    .book-3d-spine,
+    .book-3d-pages {
+      display: none;
+    }
+
+    .book-3d-cover,
+    .book-3d-cover-face {
+      position: static;
+      background: transparent;
+
+      &::before,
+      &::after {
+        display: none;
+      }
+    }
+  }
 }
 
 .book-detail-cover-img {
   width: 100%;
-  max-width: 200px;
+  max-width: 190px;
   aspect-ratio: 2 / 3;
   object-fit: cover;
-  border-radius: 6px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  border-radius: 5px;
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.45);
+
+  @media (min-width: 768px) {
+    max-width: none;
+    height: 100%;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+.book-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.7rem;
+  margin-bottom: 0.85rem;
+
+  @media (max-width: 767.98px) {
+    justify-content: center;
+  }
 }
 
 .book-detail-authors {
-  text-align: center;
-  color: #6c757d;
-  margin-bottom: 1.25rem;
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--cinema-fg-muted);
 }
 
 .book-detail-year {
-  display: block;
-  text-align: center;
-  color: #6c757d;
   font-size: 0.85rem;
-  margin-top: -0.75rem;
-  margin-bottom: 1.25rem;
+  color: var(--cinema-fg-muted);
+  font-variant-numeric: tabular-nums;
+
+  &::before {
+    content: "· ";
+  }
+}
+
+.book-detail-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+
+  @media (max-width: 767.98px) {
+    justify-content: center;
+  }
+}
+
+.book-detail-cat {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: rgba($book-accent, 0.15);
+  color: var(--cinema-accent-fg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.18s ease, color 0.18s ease;
+
+  &:hover {
+    background: var(--bs-primary);
+    color: #fff;
+    text-decoration: none;
+  }
 }
 
 .book-detail-content {
-  margin-bottom: 1.5rem;
-  line-height: 1.55;
+  line-height: 1.68;
+  font-size: 0.98rem;
+  color: var(--cinema-fg);
+  max-width: 60ch;
 
-  p:last-child {
-    margin-bottom: 0;
+  p {
+    color: inherit;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
   }
+
+  a {
+    color: var(--cinema-accent-fg);
+  }
+}
+
+.book-detail-empty-note {
+  color: var(--cinema-fg-muted);
+  font-style: italic;
+}
+
+.book-detail-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.book-detail-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.25rem;
+  padding: 0.32rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--cinema-border);
+  background: var(--cinema-surface);
+  color: var(--cinema-fg);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+
+  &:hover:not(:disabled) {
+    border-color: $book-accent;
+    background: rgba($book-accent, 0.15);
+  }
+
+  &:disabled {
+    opacity: 0.38;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cinema-accent-fg);
+    outline-offset: 2px;
+  }
+}
+
+.book-detail-pos {
+  font-size: 0.76rem;
+  color: var(--cinema-fg-muted);
+  font-variant-numeric: tabular-nums;
+  padding: 0 0.2rem;
 }
 
 .book-detail-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid #eee;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
 }
 
 // ---------------------------------------------------------------------------
-// Mobile "spine open" transition: touch press feedback on the card, the
-// fixed FLIP ghost cloned by static/js/books.js, and the modal's own
-// spine-rotate + content settle. Coarse-pointer only, and fully neutralized
-// under prefers-reduced-motion (see that query further down).
+// Mobile "spine open" FLIP transition (coarse-pointer phones/tablets)
 // ---------------------------------------------------------------------------
 @media (hover: none), (pointer: coarse) {
   .book-card-link:active .book-cover-frame {
     transform: scale(0.96);
-    box-shadow: 0 6px 10px -6px rgba(0, 0, 0, 0.35);
   }
 }
 
@@ -718,16 +1741,16 @@ $book-accent: #478079;
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 1070; // above Bootstrap's modal (1055) and its backdrop (1050)
+  z-index: 1070;
   margin: 0;
   border-radius: 6px;
   object-fit: cover;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
   pointer-events: none;
   will-change: transform;
 }
 
-@media (hover: none), (pointer: coarse) {
+@media (hover: none) and (max-width: 767.98px), (pointer: coarse) and (max-width: 767.98px) {
   .book-detail-modal .modal-content {
     perspective: 1400px;
   }
@@ -735,74 +1758,54 @@ $book-accent: #478079;
   .book-detail-cover {
     position: relative;
 
-    // Spine-edge shadow, revealed only once the cover has settled into its
-    // compact opened-book position.
     &::after {
       content: "";
       position: absolute;
       inset: 0;
       border-radius: 6px;
-      box-shadow: inset 8px 0 14px -6px rgba(0, 0, 0, 0.45);
+      box-shadow: inset 8px 0 14px -6px rgba(0, 0, 0, 0.55);
       opacity: 0;
       transition: opacity 0.4s ease-in-out;
       pointer-events: none;
     }
   }
 
-  // The rotate lives on the image itself (not the wrapping column) so the
-  // layout box it sits in can shrink to a compact thumbnail without also
-  // dragging that transform along.
   .book-detail-cover-img {
     transform-origin: left center;
     transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s, opacity 0.5s ease-in-out;
   }
 
-  .book-detail-content,
-  .book-detail-authors,
-  .book-detail-year,
-  .book-detail-links {
+  .book-detail-main {
     transition: transform 0.4s ease-out, opacity 0.4s ease-out;
   }
 
-  // Initial state right after the modal is shown: the real cover image stays
-  // hidden while the ghost flies over it, and the rest of the detail content
-  // waits off to the side instead of popping in all at once.
   .book-detail-modal.is-opening {
     .book-detail-cover-img {
       opacity: 0;
     }
 
-    .book-detail-content,
-    .book-detail-authors,
-    .book-detail-year,
-    .book-detail-links {
+    .book-detail-main {
       opacity: 0;
-      transform: translateX(16px);
+      transform: translateX(14px);
       transition: none;
     }
   }
 
-  // Once the ghost lands: a compact "opened book" header — a small left-spine
-  // thumbnail beside the author/year, with the content and links settling in
-  // full-width below. Avoids the previous full-size cover box rotating away
-  // to near-nothing and leaving a large blank area.
   .book-detail-modal.is-open {
-    .modal-body {
+    .book-detail-layout {
       display: grid;
-      grid-template-columns: 64px 1fr;
-      column-gap: 0.85rem;
-      row-gap: 0.15rem;
+      grid-template-columns: 64px minmax(0, 1fr);
+      column-gap: 0.9rem;
+      row-gap: 0.75rem;
       align-items: start;
-      align-content: start;
     }
 
     .book-detail-cover {
       grid-column: 1;
-      grid-row: 1 / 3;
+      grid-row: 1;
       width: 64px;
       height: 96px;
       margin: 0;
-      align-self: start;
 
       &::after {
         opacity: 1;
@@ -811,35 +1814,19 @@ $book-accent: #478079;
 
     .book-detail-cover-img {
       width: 64px;
+      height: 96px;
       opacity: 1;
-      transform: rotateY(-15deg);
+      transform: rotateY(-14deg);
     }
 
-    .book-detail-authors {
-      grid-column: 2;
-      grid-row: 1;
-      text-align: left;
-      margin-bottom: 0.2rem;
-    }
-
-    .book-detail-year {
-      grid-column: 2;
-      grid-row: 2;
-      text-align: left;
-      margin-top: 0;
-      margin-bottom: 0;
-    }
-
-    .book-detail-content,
-    .book-detail-links {
+    .book-detail-main {
       grid-column: 1 / -1;
+      transition-delay: 0.12s;
     }
 
-    .book-detail-content,
-    .book-detail-authors,
-    .book-detail-year,
-    .book-detail-links {
-      transition-delay: 0.15s;
+    .book-detail-meta,
+    .book-detail-cats {
+      justify-content: flex-start;
     }
   }
 }
@@ -850,74 +1837,99 @@ $book-accent: #478079;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  width: auto;
-  height: auto;
-  padding: 0.4rem 0.9rem;
+  min-height: 2.25rem;
+  padding: 0.38rem 0.9rem;
   border-radius: 999px;
-  background: rgba(71, 128, 121, 0.1);
-  color: $book-accent;
-  font-size: 0.85rem;
+  background: rgba($book-accent, 0.16);
+  color: var(--cinema-accent-fg);
+  font-size: 0.82rem;
   font-weight: 600;
   text-decoration: none;
-  box-shadow: none;
-  opacity: 1;
+  transition: background-color 0.18s ease, color 0.18s ease;
 
   &:hover,
   &:focus-visible {
-    background: $book-accent;
+    background: var(--bs-primary);
     color: #fff;
-    opacity: 1;
+    text-decoration: none;
+  }
+}
+
+.book-detail-permalink {
+  background: var(--bs-primary);
+  color: #fff;
+
+  &:hover,
+  &:focus-visible {
+    background: $book-primary-hover;
+    color: #fff;
   }
 }
 
 // ---------------------------------------------------------------------------
-// Single book page
+// Single book page (`/book/<slug>/`)
 // ---------------------------------------------------------------------------
-
 .book-single-back {
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
 
   a {
-    color: #6c757d;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    color: var(--cinema-fg-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
     text-decoration: none;
 
     &:hover {
-      color: $book-accent;
+      color: var(--cinema-accent-fg);
       text-decoration: underline;
     }
   }
 }
 
+.book-single-aside {
+  @media (min-width: 992px) {
+    position: sticky;
+    top: calc(var(--book-header-offset, 80px) + 1.5rem);
+  }
+}
+
+.book-single-eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.45rem;
+
+  .book-badge {
+    margin-bottom: 0;
+  }
+}
+
+.book-single-eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--cinema-accent-fg);
+}
+
 .book-single-cover-frame {
   position: relative;
-  max-width: 280px;
+  max-width: 260px;
   margin: 0 auto;
   aspect-ratio: 2 / 3;
-  perspective: 1600px;
-  box-shadow: 0 16px 28px -10px rgba(0, 0, 0, 0.3);
-  border-radius: 8px;
+  perspective: 1500px;
+  background: transparent;
 
   .book-3d {
-    --book-thickness: 30px;
+    --book-thickness: 28px;
   }
 
   .book-3d-cover-face,
-  .book-3d-cover-back,
-  .book-3d-page {
-    border-radius: 6px;
-  }
-
-  .book-3d-spine {
-    border-radius: 6px 0 0 6px;
-  }
-
-  .book-3d-pages {
-    border-radius: 0 6px 6px 0;
-  }
-
-  .book-3d-page-text {
-    font-size: 0.85rem;
-    -webkit-line-clamp: 13;
+  .book-3d-back {
+    border-radius: 3px 6px 6px 3px;
   }
 }
 
@@ -929,20 +1941,30 @@ $book-accent: #478079;
 }
 
 .book-single-title {
-  margin-bottom: 0.25rem;
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  color: var(--cinema-fg);
+  line-height: 1.18;
+  margin-bottom: 0.45rem;
+}
+
+.book-single-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
 }
 
 .book-single-authors {
-  color: #6c757d;
+  color: var(--cinema-fg-muted);
   font-size: 1.05rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0;
 }
 
 .book-single-year {
-  display: block;
-  color: #6c757d;
-  font-size: 0.95rem;
-  margin-bottom: 1rem;
+  color: var(--cinema-fg-muted);
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .book-single-categories {
@@ -953,79 +1975,95 @@ $book-accent: #478079;
 }
 
 .book-single-category {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.35rem;
   font-size: 0.8rem;
-  padding: 0.3rem 0.8rem;
+  font-weight: 600;
+  padding: 0.3rem 0.85rem;
   border-radius: 999px;
-  background: rgba(71, 128, 121, 0.1);
-  color: $book-accent;
+  background: rgba($book-accent, 0.16);
+  color: var(--cinema-accent-fg);
   text-decoration: none;
+  transition: background-color 0.18s ease, color 0.18s ease;
 
   &:hover {
-    background: $book-accent;
+    background: var(--bs-primary);
     color: #fff;
+    text-decoration: none;
   }
 }
 
 .book-single-goodreads {
-  position: static;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  width: auto;
-  height: auto;
-  padding: 0.5rem 1rem;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 1.05rem;
   border-radius: 999px;
-  background: $book-accent;
+  background: var(--bs-primary);
   color: #fff;
-  font-weight: 600;
-  font-size: 0.9rem;
+  font-weight: 700;
+  font-size: 0.88rem;
   text-decoration: none;
-  box-shadow: none;
-  opacity: 1;
   margin-bottom: 1.5rem;
-}
+  transition: background-color 0.18s ease;
 
-// The circular-badge rule `.goodreads-link:hover { background: #fff }` has the
-// same specificity and fights these pill buttons — beat it with the element
-// selector and give a proper darker-accent hover instead of white-on-white.
-a.book-single-goodreads {
   &:hover,
   &:focus-visible {
-    background: darken($book-accent, 8%);
+    background: $book-primary-hover;
     color: #fff;
-    opacity: 1;
-  }
-}
-
-a.book-detail-goodreads {
-  &:hover,
-  &:focus-visible {
-    background: $book-accent;
-    color: #fff;
-    opacity: 1;
+    text-decoration: none;
   }
 }
 
 .book-single-content {
-  line-height: 1.65;
+  line-height: 1.7;
+  font-size: 1.04rem;
+  max-width: 64ch;
+  color: var(--cinema-fg);
 
-  p:last-child {
-    margin-bottom: 0;
+  p {
+    color: inherit;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  a {
+    color: var(--cinema-accent-fg);
   }
 }
 
-// ---------------------------------------------------------------------------
-// Prev/next pager (SEO base + seamless scroll-nav overlay)
-// ---------------------------------------------------------------------------
+.book-single-empty {
+  color: var(--cinema-fg-muted);
+  font-style: italic;
+}
 
+.book-related-section {
+  margin-top: 2.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--cinema-border);
+}
+
+.book-related-heading {
+  margin-bottom: 1.25rem;
+  font-size: 1.3rem;
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  color: var(--cinema-fg);
+}
+
+// ---------------------------------------------------------------------------
+// Prev/next pager (outer directional arrows + seamless scroll-nav overlay)
+// ---------------------------------------------------------------------------
 .book-pager {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
   margin-top: 3rem;
   padding-top: 2rem;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--cinema-border);
 
   @media (max-width: 767.98px) {
     grid-template-columns: 1fr;
@@ -1036,25 +2074,21 @@ a.book-detail-goodreads {
   display: flex;
   align-items: center;
   gap: 0.9rem;
-  padding: 1rem;
-  border-radius: 10px;
-  background: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  padding: 1rem 1.15rem;
+  border-radius: 12px;
+  background: var(--cinema-surface);
+  border: 1px solid var(--cinema-border);
   color: inherit;
   text-decoration: none;
-  transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 
   &:hover,
   &:focus-visible {
     border-color: $book-accent;
-    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 12px 26px -14px rgba(0, 0, 0, 0.25);
+    transform: translateY(-1px);
     color: inherit;
     text-decoration: none;
-  }
-
-  &:focus-visible {
-    outline: 2px solid $book-accent;
-    outline-offset: 2px;
   }
 }
 
@@ -1075,12 +2109,12 @@ a.book-detail-goodreads {
 .book-pager-cover {
   flex: 0 0 auto;
   display: block;
-  width: 56px;
+  width: 52px;
   aspect-ratio: 2 / 3;
   border-radius: 4px;
   overflow: hidden;
-  background: #e9ecef;
-  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.3);
+  background: var(--cinema-bg-3);
+  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.45);
 
   img {
     width: 100%;
@@ -1091,16 +2125,17 @@ a.book-detail-goodreads {
 }
 
 .book-pager-text {
+  flex: 1 1 auto;
   min-width: 0;
 }
 
 .book-pager-label {
   display: block;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: $book-accent;
+  color: var(--cinema-accent-fg);
   margin-bottom: 0.15rem;
 }
 
@@ -1109,6 +2144,7 @@ a.book-detail-goodreads {
   font-size: 0.95rem;
   font-weight: 600;
   line-height: 1.3;
+  color: var(--cinema-fg);
   overflow: hidden;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1117,24 +2153,17 @@ a.book-detail-goodreads {
 .book-pager-author {
   display: block;
   font-size: 0.8rem;
-  color: #6c757d;
+  color: var(--cinema-fg-muted);
   margin-top: 0.1rem;
 }
 
 .book-pager-arrow {
   flex: 0 0 auto;
-  font-size: 1.2rem;
-  color: $book-accent;
-  opacity: 0.6;
+  font-size: 1.25rem;
+  color: var(--cinema-accent-fg);
+  opacity: 0.8;
 }
 
-// The overscroll-driven transition layer: a JS-cloned copy of the base
-// `.book-pager-card` above, fixed to the viewport edge and translated fully
-// off-screen. static/js/books.js drives `transform: translateY()` 1:1 with
-// the overscroll gesture (via `.is-tracking`, which disables the eased
-// transition so the card tracks the gesture exactly), then either lets the
-// eased transition snap it back or completes the page swap once it fully
-// covers the edge.
 .book-scrollnav-overlay {
   position: fixed;
   left: 0;
@@ -1147,9 +2176,15 @@ a.book-detail-goodreads {
     transition: none;
   }
 
+  // Shadow only while a panel is being pulled in: parked just off-screen, it
+  // would still smudge the viewport edge.
   .book-pager-card {
     border: none;
-    box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.22);
+    box-shadow: none;
+  }
+
+  &.is-tracking .book-pager-card {
+    box-shadow: 0 0 32px rgba(0, 0, 0, 0.5);
   }
 }
 
@@ -1168,162 +2203,81 @@ a.book-detail-goodreads {
 
   .book-pager-card {
     border-radius: 0 0 12px 12px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
   }
+}
+
+// ---------------------------------------------------------------------------
+// Focus visibility & Reduced Motion
+// ---------------------------------------------------------------------------
+.book-category-anchor:focus-visible,
+.book-single-back a:focus-visible,
+.book-single-category:focus-visible,
+a.book-single-goodreads:focus-visible,
+.book-pager-card:focus-visible,
+a.book-detail-goodreads:focus-visible,
+.book-detail-permalink:focus-visible,
+.book-detail-cat:focus-visible {
+  outline: 2px solid var(--cinema-accent-fg);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .book-scrollnav-overlay {
-    display: none;
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Dark mode
-// ---------------------------------------------------------------------------
-
-[data-bs-theme="dark"] {
-  .book-nav {
-    --book-nav-bg: rgba(30, 30, 30, 0.65);
-    --book-nav-fade: rgba(30, 30, 30, 0.88);
-    border-color: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.2);
-
-    &.is-pinned {
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
-    }
+  html:has(#books),
+  html:has(#book) {
+    scroll-behavior: auto;
   }
 
-  .book-nav-link {
-    color: rgba(255, 255, 255, 0.75);
-    border-color: rgba(255, 255, 255, 0.12);
-    background: rgba(255, 255, 255, 0.04);
-
-    &:hover {
-      border-color: $book-accent;
-      color: #fff;
-    }
-
-    &.active {
-      background: $book-accent;
-      color: #fff;
-      border-color: $book-accent;
-      box-shadow: 0 4px 10px -3px rgba(0, 0, 0, 0.5);
-    }
-  }
-
-  .book-category {
-    border-bottom-color: rgba(255, 255, 255, 0.1);
-
-    &-anchor {
-      color: #fff;
-    }
-  }
-
+  .book-3d,
+  .book-hero-cta,
+  .book-hero-pick,
+  .book-hero-backdrop,
+  .book-nav-link,
   .book-cover-frame,
-  .book-single-cover-frame {
-    background: #2c2c2c;
-    box-shadow: 0 12px 22px -8px rgba(0, 0, 0, 0.6);
+  .book-cover-frame::before,
+  .book-card,
+  .book-pager-card,
+  .book-single-cover-frame,
+  .book-note-cue {
+    transition: none !important;
   }
 
+  .book-hero-cta:hover,
+  .book-hero-cta:focus-visible,
+  .book-hero-pick:hover,
   .book-card:hover .book-cover-frame,
-  .book-card-link:focus-visible .book-cover-frame {
-    box-shadow: 0 32px 50px -14px rgba(0, 0, 0, 0.75);
+  .book-card-link:focus-visible .book-cover-frame,
+  .book-card-link:active .book-cover-frame,
+  .book-pager-card:hover {
+    transform: none !important;
   }
 
-  .book-3d-cover-face {
-    background: #2c2c2c;
-
-    &::after {
-      background: radial-gradient(
-        circle at var(--sheen-x, 50%) var(--sheen-y, 15%),
-        rgba(255, 255, 255, 0.32),
-        rgba(255, 255, 255, 0) 45%
-      );
-    }
+  .book-3d {
+    transform: rotateY(0deg) !important;
   }
 
-  .book-3d-cover-back {
-    background: linear-gradient(135deg, #3a362c 0%, #26231c 100%);
-    box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  .book-3d-spine,
+  .book-3d-pages,
+  .book-3d-back,
+  .book-3d-shadow,
+  .book-3d-cover-face::after {
+    display: none !important;
   }
 
-  .book-3d-page {
-    background: #23211b;
-    box-shadow: inset 6px 0 10px -6px rgba(0, 0, 0, 0.6);
+  .book-spine-ghost,
+  .book-scrollnav-overlay {
+    display: none !important;
   }
 
-  // Featured gilt tint, dark-mode variant
-  .book-card--featured .book-3d-page {
-    background: #2e2a1c;
+  .book-detail-cover,
+  .book-detail-cover-img,
+  .book-detail-main {
+    transform: none !important;
+    opacity: 1 !important;
+    transition: none !important;
   }
 
-  .book-3d-page-text {
-    color: rgba(255, 255, 255, 0.82);
+  .book-detail-cover::after {
+    display: none !important;
   }
-
-  .book-3d-pages {
-    background: repeating-linear-gradient(
-      to bottom,
-      #3c392f,
-      #3c392f 2px,
-      #2b2920 2px,
-      #2b2920 3px
-    );
-  }
-
-  .book-title {
-    color: #fff;
-  }
-
-  .book-author {
-    color: rgba(255, 255, 255, 0.7);
-  }
-
-  .goodreads-link {
-    background: rgba(36, 36, 36, 0.85);
-
-    &:hover,
-    &:focus-visible {
-      background: #333;
-    }
-  }
-
-  .book-detail-authors,
-  .book-detail-year,
-  .book-single-authors,
-  .book-single-back a {
-    color: rgba(255, 255, 255, 0.7);
-  }
-
-  .book-detail-links {
-    border-top-color: rgba(255, 255, 255, 0.1);
-  }
-
-  .book-detail-goodreads,
-  .book-detail-permalink,
-  .book-single-category {
-    background: rgba(71, 128, 121, 0.25);
-    color: #fff;
-
-    &:hover,
-    &:focus-visible {
-      background: $book-accent;
-      color: #fff;
-    }
-  }
-
-  .book-pager {
-    border-top-color: rgba(255, 255, 255, 0.1);
-  }
-
-  .book-pager-card {
-    background: #1e1e1e;
-    border-color: rgba(255, 255, 255, 0.1);
-  }
-
-  .book-pager-author {
-    color: rgba(255, 255, 255, 0.7);
-  }
-
 }
