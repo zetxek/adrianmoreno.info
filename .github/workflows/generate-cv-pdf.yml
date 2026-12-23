@@ -73,4 +73,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add static/cv/
           git commit -m "chore(cv): regenerate PDFs [skip ci]"
+          # main may have advanced while the PDFs were rendering (the newsletter
+          # workflow also commits to it); without this the push is rejected.
+          git pull --rebase origin "${GITHUB_REF_NAME}"
           git push
