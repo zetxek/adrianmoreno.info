@@ -17,7 +17,7 @@ Most of the frameworks we use in product teams were designed as training wheels.
 
 Training wheels are not the point. Balance is. Product frameworks work the same way: user story templates, story maps, estimation sessions, standups. Each one exists to force a habit the team does not have yet. Once the habit is there, the ritual is just overhead.
 
-This article has two halves. First, the wake-up call: the people who invented these tools said so themselves. Second, the playbook: how to tell your team is ready, and how to take the wheels off without falling over. At the end there is a note for each side of the conversation: leaders who want their teams to work more effectively, and team members who suspect a ritual is no longer adding value.
+This article has two halves. First, the wake-up call: some of the people who built these tools said so themselves. Second, the playbook: how to tell your team is ready, and how to take the wheels off without falling over. At the end there is a note for each side of the conversation: leaders who want their teams to work more effectively, and team members who suspect a ritual is no longer adding value.
 
 ## The people who built them told us
 
@@ -25,7 +25,13 @@ Jeff Patton wrote *User Story Mapping*, one of the most influential books in pro
 
 That is not a contradiction. The template was always scaffolding. It nudged teams to name a user and a reason before jumping to a feature. If your team already does that in conversation, the template adds nothing but typing.
 
-Patton has said this for years. His book makes the point that shared documents are not shared understanding, and compares a story map to a vacation photo: the value is in what you remember when you look at it, not in the picture itself. The artifact was never the goal. The conversation was.
+He is not the only one:
+
+- **Estimates.** Ron Jeffries, one of the founders of Extreme Programming, [wrote in 2019](https://ronjeffries.com/articles/019-01ff/story-points/Index.html): "I like to say that I may have invented story points, and if I did, I'm sorry now." (Further down he admits he's only "a little sorry".) His advice on story estimates: "If they're not providing great value to your team or company, I'd advise dropping them on the grounds that they are waste."
+- **Standups.** What did I do yesterday, what will I do today, what's in my way? Ken Schwaber and Jeff Sutherland, the creators of Scrum, [took those three questions out of the Scrum Guide in 2020](https://scrumguides.org/revisions.html). The daily meeting is still there, but how to run it is now up to the team.
+- **The whole package.** Andy Hunt, one of the 17 authors of the Agile Manifesto, [explained in 2015](https://toolshed.com/2015/05/the-failure-of-agile.html) why the rules exist in the first place: beginners need simple ones to be effective. The trouble is what happened next: "agile methods themselves have not been agile."
+
+Patton's book makes the point that shared documents are not shared understanding, and compares a story map to a vacation photo: the value is in what you remember when you look at it, not in the picture itself. The artifact was never the goal. The conversation was.
 
 ## User story mapping
 
@@ -49,7 +55,9 @@ The daily standup trains a team to share blockers early instead of sitting on th
 
 Then the standup becomes a round of status updates for the manager, and the retro produces the same three action items every two weeks. Nobody can say why the meeting exists, only that it always has.
 
-**You are ready to take the wheels off when** blockers already surface in chat or pull requests the moment they appear, and improvements happen as soon as someone notices a problem. Then the standup can shrink, go async, or disappear. Keep the retro only if it still changes how you work.
+**You are ready to take the wheels off when** blockers already surface in chat or pull requests the moment they appear, and improvements happen as soon as someone notices a problem. Then the standup can shrink, go async, or disappear.
+
+My take on retros: do them when they are relevant, not as a routine that doesn't change anything.
 
 ## How to take the wheels off
 
@@ -109,3 +117,6 @@ So pick one ritual this week and ask the question: what habit was this supposed 
 
 - [A grounding conversation on what AI is not changing | Jeff Patton](https://www.lennysnewsletter.com/p/a-grounding-conversation-on-what), Lenny's Podcast, 13 December 2026
 - Jeff Patton, *User Story Mapping: Discover the Whole Story, Build the Right Product*, O'Reilly, 2014
+- Ron Jeffries, [Story Points Revisited](https://ronjeffries.com/articles/019-01ff/story-points/Index.html), 23 May 2019
+- Ken Schwaber and Jeff Sutherland, [Scrum Guide revisions](https://scrumguides.org/revisions.html), changes between the 2017 and 2020 versions
+- Andy Hunt, [The Failure of Agile](https://toolshed.com/2015/05/the-failure-of-agile.html), 2015
