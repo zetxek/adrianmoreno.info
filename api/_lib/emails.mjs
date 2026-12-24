@@ -7,7 +7,8 @@ export function escapeHtml(s) {
 }
 
 /**
- * The confirmation email. Deliberately plain: no images, no tracking, one link.
+ * The confirmation email. Deliberately plain: no images, no tracking pixel, one link.
+ * Resend applies click tracking per domain, so it rewrites the links here too.
  * Anything more decorative raises the odds of landing in spam, which for a
  * confirmation email means the subscription silently fails.
  */

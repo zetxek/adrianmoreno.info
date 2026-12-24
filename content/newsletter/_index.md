@@ -11,8 +11,8 @@ Subscribe and you will get the full text of new posts by email. Not every post â
 the longer pieces worth your inbox. That works out at roughly one email a month, often
 fewer.
 
-No tracking pixels beyond what the email provider adds by default, no sequences, no
-upsells. Unsubscribe from any email in one click.
+No tracking pixels, no sequences, no upsells. I do measure which links get clicked, as the
+[privacy notice](/privacy/) explains. Unsubscribe from any email in one click.
 
 {{< newsletter-section
     newsletter_title="Subscribe"
