@@ -15,7 +15,7 @@ If you subscribe, the following is stored:
   I can show your consent was given
 - a note that the signup came from **this website** rather than being imported
 
-No name, no location, no IP address, no profile built from your behaviour
+Signing up stores no name, no location, no IP address, no profile built from your behaviour
 elsewhere.
 
 **Legal basis:** your consent (GDPR Art. 6(1)(a)), given by opening the confirmation
@@ -24,8 +24,15 @@ link in the email sent to you and pressing the button there. You are not added t
 **Processor:** [Resend](https://resend.com) stores the list and delivers the emails on
 my behalf, under a data processing agreement. Resend stores data in the United States;
 the transfer relies on Standard Contractual Clauses and the EU-U.S. Data Privacy
-Framework. Resend also records whether an email was opened and whether links in it were
-clicked — I use that only to judge whether the newsletter is worth continuing.
+Framework.
+
+**Click tracking:** links in the emails go through `links.adrianmoreno.info`, an address
+run by Resend, before taking you to the page. Resend records which link was clicked, when,
+which subscriber's email it was in, and the IP address and browser used. I use that only
+to judge whether the newsletter is worth continuing and which links interest readers. This
+also applies to the links in the confirmation email. I do not track whether you open an
+email. If you would rather not have clicks recorded, read the posts on
+[this site](/blog/) or through the [RSS feed](/blog/index.xml) instead.
 
 **Retention:** while you are subscribed. Unsubscribing marks your address as
 unsubscribed rather than erasing it — that record is what stops you being re-added
