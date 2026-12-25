@@ -12,7 +12,7 @@ cvDuration: "2011"
 cvJobTitle: "Analyst Programmer"
 cvSkip: true
 ---
-### Contact with enterprise private project
+## Contact with enterprise private project
 
 After the stay at Bahía I wanted to check if the knowledge that I was gaining would be applicable in other companies, and I could help also setup new teams in a different environment.
 

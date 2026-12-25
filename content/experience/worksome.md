@@ -18,7 +18,7 @@ cvJobTitle: "Head of Engineering → VP of Technology → SVP Product & Engineer
 cvContext: "Talent marketplace SaaS · Scale-up"
 companyUrl: "https://www.worksome.com/"
 ---
-### Bridging GTM and engineering execution
+## Bridging GTM and engineering execution
 
 Joined [Worksome](https://www.worksome.com/) in July 2025 — a Danish company reshaping how companies and independent professionals connect and work together.
 
