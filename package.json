@@ -40,7 +40,7 @@
     "@fullhuman/postcss-purgecss": "^9.1.0",
     "@playwright/test": "^1.66.0",
     "@zetxek/adritian-theme-helper": "^1.0.5",
-    "autoprefixer": "^10.7.0",
+    "autoprefixer": "^10.7.1",
     "bootstrap": "^5.3.9",
     "bootstrap-print-css": "^1.0.0",
     "critical": "^9.1.0",
