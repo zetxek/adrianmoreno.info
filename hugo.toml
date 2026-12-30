@@ -219,19 +219,24 @@ url = "/newsletter"
 weight = 6
 
 [[menu.footer]]
+name = "🛠️ Projects"
+pageRef = "/projects"
+weight = 7
+
+[[menu.footer]]
 name = "📌 Now"
 url = "/now"
-weight = 7
+weight = 8
 
 [[menu.footer]]
 name = "🏊 Game mode"
 pageRef = "/race"
-weight = 8
+weight = 9
 
 [[menu.footer]]
 name = "🔒 Privacy"
 url = "/privacy"
-weight = 9
+weight = 10
 
 
 [taxonomies]
