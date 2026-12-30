@@ -91,3 +91,14 @@ button3_url="/experience" >}}
 {{< stat value="+1000%" label="platform performance" >}}Re-platformed PHP to Go as CTO at Pocket Media.{{< /stat >}}
 {{< stat value="19 yrs" label="IC → founder → CTO → SVP" >}}In Spain, the Netherlands and Denmark.{{< /stat >}}
 {{< /stats-section >}}
+
+{{< text-section title="Things I build" sectionId="side-projects" >}}
+
+I still love building things myself. Outside of work, these are some of my projects:
+
+- **[Kayakhagen]({{< ref "/projects/kayakhagen.md" >}})** - A 3D browser game about paddling through Copenhagen harbour, with no clock and no score.
+- **[Teclas]({{< ref "/projects/teclas.md" >}})** - An iPhone keyboard for people who write in more than one language. In development.
+- **[Adritian]({{< ref "/projects/adritian.md" >}})** - A free, open source Hugo theme for personal websites. This site runs on it.
+
+[All projects →](/projects/)
+{{< /text-section >}}
