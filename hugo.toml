@@ -177,8 +177,8 @@ url = "/blog"
 weight = 1
 
 [[menu.header]]
-name = "Speaking"
-url = "/public-speaking"
+name = "Projects"
+pageRef = "/projects"
 weight = 6
 
 [[menu.header]]

@@ -19,6 +19,13 @@ test.describe('Projects', () => {
     await expect(page.locator('footer a[href$="/projects/"]')).toHaveCount(1);
   });
 
+  test('the header links to Projects, and Speaking stays in the footer', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('header nav a[href$="/projects/"]')).toHaveCount(1);
+    await expect(page.locator('header nav a[href*="/public-speaking"]')).toHaveCount(0);
+    await expect(page.locator('footer a[href*="/public-speaking"]')).toHaveCount(1);
+  });
+
   test('/projects/ lists every project in order', async ({ page }) => {
     await page.goto('/projects/');
     await expect(page.locator('.project-card .card-title')).toHaveText([
