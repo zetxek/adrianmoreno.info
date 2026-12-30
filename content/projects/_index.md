@@ -1,6 +1,6 @@
 ---
 title: "Projects"
-description: "Things Adrián Moreno Peña builds outside of work, such as Kayakhagen, a browser game about paddling through Copenhagen harbour."
+description: "Apps, games and open source that Adrián Moreno Peña builds outside of work, such as Kayakhagen, Teclas and the Adritian theme."
 ---
 
-Things I build outside of work.
+Leading teams is my job, and I still love building things myself. This is what I make outside of work.

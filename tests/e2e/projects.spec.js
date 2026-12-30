@@ -18,4 +18,22 @@ test.describe('Projects', () => {
     await page.goto('/');
     await expect(page.locator('footer a[href$="/projects/"]')).toHaveCount(1);
   });
+
+  test('/projects/ lists every project in order', async ({ page }) => {
+    await page.goto('/projects/');
+    await expect(page.locator('.project-card .card-title')).toHaveText([
+      'Kayakhagen',
+      'Teclas',
+      'Adritian',
+      'QR + Barcode for Garmin',
+      'Translate Menu',
+    ]);
+  });
+
+  test('the homepage lists projects after the experience section', async ({ page }) => {
+    await page.goto('/');
+    const links = page.locator('#side-projects a');
+    await expect(links).toHaveText(['Kayakhagen', 'Teclas', 'Adritian', 'All projects →']);
+    await expect(page.locator('#experience-single ~ #side-projects')).toHaveCount(1);
+  });
 });
