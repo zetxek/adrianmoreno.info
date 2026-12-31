@@ -3,7 +3,7 @@ title: "Adritian"
 description: "A free, open source Hugo theme for personal websites, maintained by Adrián Moreno Peña. It also runs this site."
 date: 2026-12-30
 kind: "open-source"
-weight: 3
+weight: 4
 role: "Creator and maintainer"
 link: "https://adritian-demo.vercel.app/"
 repo: "https://github.com/zetxek/adritian-free-hugo-theme"

@@ -3,7 +3,7 @@ title: "Kayakhagen"
 description: "A 3D browser game about kayaking and paddleboarding through Copenhagen harbour, from Refshaleøen to Sluseholmen."
 date: 2026-12-30
 kind: "side-project"
-weight: 1
+weight: 2
 link: "https://kayakhagen.pages.dev"
 images: ["/images/projects/kayakhagen-share.jpg"]
 image:

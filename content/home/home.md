@@ -96,6 +96,7 @@ button3_url="/experience" >}}
 
 I still love building things myself. Outside of work, these are some of my projects:
 
+- **[Denmark How To]({{< ref "/projects/denmark-how-to.md" >}})** - Danish news and step-by-step guides in English, for foreigners living in Denmark.
 - **[Kayakhagen]({{< ref "/projects/kayakhagen.md" >}})** - A 3D browser game about paddling through Copenhagen harbour, with no clock and no score.
 - **[Teclas]({{< ref "/projects/teclas.md" >}})** - An iPhone keyboard for people who write in more than one language. In development.
 - **[Adritian]({{< ref "/projects/adritian.md" >}})** - A free, open source Hugo theme for personal websites. This site runs on it.

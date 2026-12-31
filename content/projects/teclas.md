@@ -3,7 +3,7 @@ title: "Teclas"
 description: "An iPhone keyboard for people who write in more than one language, by Adrián Moreno Peña."
 date: 2026-12-30
 kind: "side-project"
-weight: 2
+weight: 3
 status: "In development, not on the App Store yet"
 images: ["/images/projects/teclas-share.jpg"]
 image:
