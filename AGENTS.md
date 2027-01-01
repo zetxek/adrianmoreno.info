@@ -112,8 +112,9 @@ npm run test:e2e:install   # Install Playwright browsers
 - `/api/confirm` subscribes only on POST. GET shows a button, because mail scanners
   open links. `/api/subscribe` never re-creates an existing contact: creation writes
   `unsubscribed: true`.
-- `scripts/newsletter/remind.mjs` emails the owner when a draft is created, then daily
-  until Resend reports no drafts. It needs the `NEWSLETTER_REMINDER_TO` secret.
+- `scripts/newsletter/remind.mjs` keeps one GitHub issue (label `newsletter-draft`)
+  assigned to the owner while Resend has unsent drafts, and closes it when none are left.
+  The repository is public, so draft titles are too.
 - Preview without sending: `npm run newsletter:dry-run`.
 - Processor record and GDPR position: `docs/legal/resend.md`.
 

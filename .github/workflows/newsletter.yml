@@ -28,6 +28,8 @@ concurrency:
 
 permissions:
   contents: write
+  # The reminder about unsent drafts is a GitHub issue.
+  issues: write
 
 jobs:
   newsletter:
@@ -127,14 +129,12 @@ jobs:
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
-      # Drafts wait for a human, and humans forget. Runs when a draft was just
-      # created and on every daily run, until Resend reports no drafts left.
-      # Other pushes stay quiet, so a busy day does not mean several reminders.
+      # Drafts wait for a human, and humans forget. Keeps one issue open until
+      # Resend reports no drafts left. Runs when a draft was just created, and
+      # daily to refresh or close the issue.
       - name: Remind about unsent drafts
         if: ${{ !cancelled() && (github.event_name == 'schedule' || steps.state.outputs.drafted == 'true') }}
         run: node scripts/newsletter/remind.mjs
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          NEWSLETTER_FROM: ${{ vars.NEWSLETTER_FROM || secrets.NEWSLETTER_FROM }}
-          # A secret, not a variable: this repository is public.
-          NEWSLETTER_REMINDER_TO: ${{ secrets.NEWSLETTER_REMINDER_TO }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
