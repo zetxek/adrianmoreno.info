@@ -15,7 +15,7 @@ cvContext: "Regulated environment software development and consulting (public, b
 companyUrl: "https://bahiasoftware.es/"
 ---
 
-### First job as software engineer
+## First job as software engineer
 
 My career started in a local software consultancy company, based in Santiago de Compostela. With the main customers being large public entities and some Galician large companies, the experience was very useful to know the best practices of working in regulated environments, with strict contractual agreements.
 

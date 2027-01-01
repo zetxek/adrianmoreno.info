@@ -14,7 +14,7 @@ cvJobTitle: "Co-Founder, Technical Lead"
 companyUrl: "https://www.zadiasoftware.com/"
 ---
 
-### Co-founder and technical lead
+## Co-founder and technical lead
 
 At Zadia I co-founded and bootstrapped a software development studio. From its origin as a part time job, to leading and coordinating a team of 5 engineers on the technical side.
 

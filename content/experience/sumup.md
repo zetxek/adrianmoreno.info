@@ -18,7 +18,7 @@ cvJobTitle: "Engineering Manager → Director of Engineering → VP of Engineeri
 cvContext: "Fintech SaaS · Unicorn, ~3,000 FTE"
 companyUrl: "https://www.sumup.com/"
 ---
-### Moved to Denmark, joined a European unicorn 🦄
+## Moved to Denmark, joined a European unicorn 🦄
 
 Joined [SumUp](https://www.sumup.com/) in 2021 after relocating from Amsterdam to Copenhagen, starting as Engineering Manager in the Accounting Squad (Merchant Growth Tribe). The team had recently joined SumUp through the Debitoor acquisition — merging cultures and integrating into the wider [tribalized organization](https://www.sumup.com/en-us/wtf-sumup-organisation/) was the first big challenge.
 

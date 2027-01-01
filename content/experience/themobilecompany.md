@@ -14,7 +14,7 @@ cvContext: "Mobile development agency for top tier Dutch apps"
 companyUrl: "https://www.themobilecompany.com/"
 ---
 
-### First job abroad
+## First job abroad
 
 By 2015 I was looking for a life change - and this was accompanied by a professional "reinvention". After years growing Zadia together with my co-founder and partner, I exited the venture with the aim of starting afresh in a new location, new culture, and discover new ways of working.
 
