@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 test.describe('Homepage', () => {
   test('should load successfully', async ({ page }) => {
     // Navigate to localhost
-    const response = await page.goto('http://localhost:1313');
+    const response = await page.goto('/');
 
     // Verify successful response
     expect(response.status()).toBeLessThan(400);
@@ -29,7 +29,7 @@ test.describe('Homepage', () => {
   });
 
   test('should have working navigation', async ({ page }) => {
-    await page.goto('http://localhost:1313');
+    await page.goto('/');
 
     // Click About link and verify navigation — check URL hash instead of toBeInViewport
     // because the smooth-scroll JS library does not scroll in Chrome headless (no GPU compositing),
