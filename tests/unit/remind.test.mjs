@@ -1,6 +1,10 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { remind } from '../../scripts/newsletter/remind.mjs';
+import { execFile } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+
+import { remind, reminderConfig } from '../../scripts/newsletter/remind.mjs';
 
 const realFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = realFetch; });
@@ -48,4 +52,53 @@ test('stays silent when every draft is sent or scheduled', async () => {
 test('fails loudly when the reminder cannot be sent', async () => {
   stubResend([draft], { emailStatus: 422 });
   await assert.rejects(remind(config), /nope/);
+});
+
+test('treats the reminder recipient as optional', () => {
+ const cfg = reminderConfig({ RESEND_API_KEY: 'k', NEWSLETTER_FROM: 'News <news@example.com>' });
+ assert.equal(cfg.apiKey, 'k');
+ assert.equal(cfg.from, 'News <news@example.com>');
+ assert.equal(cfg.to, '');
+});
+
+test('treats a blank recipient as unset', () => {
+ const cfg = reminderConfig({
+ RESEND_API_KEY: 'k',
+ NEWSLETTER_FROM: 'n@example.com',
+ NEWSLETTER_REMINDER_TO: ' ',
+ });
+ assert.equal(cfg.to, '');
+});
+
+test('passes a configured recipient through', () => {
+ const cfg = reminderConfig({
+ RESEND_API_KEY: 'k',
+ NEWSLETTER_FROM: 'n@example.com',
+ NEWSLETTER_REMINDER_TO: 'owner@example.com',
+ });
+ assert.equal(cfg.to, 'owner@example.com');
+});
+
+test('still requires the values needed to reach Resend', () => {
+ assert.throws(
+ () => reminderConfig({ NEWSLETTER_REMINDER_TO: 'owner@example.com' }),
+ /Missing environment variable\(s\): RESEND_API_KEY, NEWSLETTER_FROM/,
+ );
+});
+
+// The workflow sets the variable to an empty string when the repository
+// secret is absent, which is exactly how the daily run failed: the step
+// exited 1 with "Missing environment variable(s): NEWSLETTER_REMINDER_TO".
+const execFileAsync = promisify(execFile);
+const remindScript = fileURLToPath(new URL('../../scripts/newsletter/remind.mjs', import.meta.url));
+
+test('the CLI warns and exits 0 when the recipient secret is unset', async () => {
+ const env = {
+ ...process.env,
+ RESEND_API_KEY: 'k',
+ NEWSLETTER_FROM: 'News <news@example.com>',
+ NEWSLETTER_REMINDER_TO: '',
+ };
+ const { stdout } = await execFileAsync(process.execPath, [remindScript], { env });
+ assert.match(stdout, /::warning::NEWSLETTER_REMINDER_TO is not set/);
 });
