@@ -3,7 +3,7 @@ title: "Translate Menu"
 description: "An open source Mac app that keeps Google Translate one click away in the menu bar."
 date: 2026-12-30
 kind: "open-source"
-weight: 5
+weight: 6
 link: "https://github.com/zetxek/osx-menubar-translate/releases"
 repo: "https://github.com/zetxek/osx-menubar-translate"
 images: ["/images/projects/translate-menu-share.jpg"]

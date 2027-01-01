@@ -29,6 +29,7 @@ test.describe('Projects', () => {
   test('/projects/ lists every project in order', async ({ page }) => {
     await page.goto('/projects/');
     await expect(page.locator('.project-card .card-title')).toHaveText([
+      'Denmark How To',
       'Kayakhagen',
       'Teclas',
       'Adritian',
@@ -40,7 +41,7 @@ test.describe('Projects', () => {
   test('the homepage lists projects after the experience section', async ({ page }) => {
     await page.goto('/');
     const links = page.locator('#side-projects a');
-    await expect(links).toHaveText(['Kayakhagen', 'Teclas', 'Adritian', 'All projects →']);
+    await expect(links).toHaveText(['Denmark How To', 'Kayakhagen', 'Teclas', 'Adritian', 'All projects →']);
     await expect(page.locator('#experience-single ~ #side-projects')).toHaveCount(1);
   });
 });
