@@ -1,7 +1,7 @@
     <li class="book-content col-sm-12 mb-4 {{ if .Params.featured }}featured{{ end }}">
         <h2 class="h5 title mb-1">{{ .Title }}</h2>
         <p class="h6 text-muted small mb-2">
-          {{- with .Params.date }}{{ .Format "January 2, 2006" }}{{ end -}}
+          {{- if not .Date.IsZero }}{{ .Date.Format "January 2, 2006" }}{{ end -}}
           {{- if and .Params.length (gt (len .Params.length) 0) }} · {{ .Params.length }}{{ end -}}
           {{- with .Params.link }} · <a class="link" href="{{ . }}" target="_blank" rel="noopener noreferrer" aria-label="Watch / listen: {{ $.Title }} (opens in a new tab)">Watch / listen ↗</a>{{ end -}}
         </p>
