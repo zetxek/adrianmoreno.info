@@ -785,5 +785,98 @@ test('full-screen game: rapid open/Escape cycles always hand focus back to the e
     await expect(entry).toBeFocused();
     await page.waitForTimeout(400); // let a late fullscreen transition land, then re-check
     await expect(entry).toBeFocused();
-  }
-});
+    }
+    });
+
+    // WCAG 1.4.3 for the two /race/ text elements that sit on a surface of their
+    // own: the scroll hint (viewport-anchored, so it has to be ON SCREEN in the
+    // only state it is shown -- the first chapter) and the current nav chip's
+    // split field. Both are measured from the computed colours and the element
+    // actually painted behind them, so a palette change cannot re-break them
+    // silently, and no colour literal is pinned.
+    function channelLuminance(v) {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    }
+
+    function contrastRatio(fg, bg) {
+    const l = (rgb) => 0.2126 * channelLuminance(rgb[0]) + 0.7152 * channelLuminance(rgb[1]) + 0.0722 * channelLuminance(rgb[2]);
+    const a = l(fg);
+    const b = l(bg);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    }
+
+    async function measureTextSurface(page, selector) {
+    return page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    const parse = (value) => {
+    const m = value.match(/rgba?\(([^)]+)\)/);
+    if (!m) return null;
+    const parts = m[1].split(/[,\s/]+/).filter(Boolean).map(Number);
+    return { rgb: parts.slice(0, 3), alpha: parts.length > 3 ? parts[3] : 1 };
+    };
+    // Hit-test the middle of the text: the hint is pointer-events:none, so this
+    // returns what is painted behind it, and for the nav split it returns the
+    // split itself -- then walk up to the first fully opaque background.
+    let surface = null;
+    let node = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    while (node && node !== document.documentElement) {
+    const bg = parse(getComputedStyle(node).backgroundColor);
+    if (bg && bg.alpha === 1) { surface = bg.rgb; break; }
+    node = node.parentElement;
+    }
+    const fg = parse(getComputedStyle(el).color);
+    return {
+    rect: { top: rect.top, bottom: rect.bottom },
+    viewportHeight: window.innerHeight,
+    scrollY: window.scrollY,
+    fg: fg ? fg.rgb : null,
+    surface,
+    };
+    }, selector);
+    }
+
+    test('the scroll hint is on screen in the state it is shown and both it and the current nav split clear AA contrast', async ({ page }) => {
+    await page.goto(raceURL);
+
+    const hint = page.locator('.race-scroll-hint');
+    await expect(hint).toHaveCount(1);
+    // Enabled only while the first chapter is current (index.js), i.e. at the top
+    // of the page -- so this is the state in which it must actually be visible.
+    await expect(hint).toBeVisible();
+
+    const hintBox = await measureTextSurface(page, '.race-scroll-hint');
+    expect(hintBox.scrollY).toBe(0);
+    expect(hintBox.rect.top).toBeGreaterThanOrEqual(0);
+    expect(hintBox.rect.bottom).toBeLessThanOrEqual(hintBox.viewportHeight);
+    // It must sit above the fixed bottom nav, not under it.
+    const navBox = await page.evaluate(() => {
+    const nav = document.querySelector('.race-nav');
+    if (!nav) return null;
+    const r = nav.getBoundingClientRect();
+    return { top: r.top };
+    });
+    if (navBox) expect(hintBox.rect.bottom).toBeLessThanOrEqual(navBox.top);
+    expect(hintBox.fg).not.toBeNull();
+    expect(hintBox.surface).not.toBeNull();
+    expect(contrastRatio(hintBox.fg, hintBox.surface)).toBeGreaterThanOrEqual(4.5);
+
+    const splitSelector = '.race-nav a[aria-current="location"] .race-nav-split';
+    await expect(page.locator(splitSelector)).toHaveCount(1);
+    const splitBox = await measureTextSurface(page, splitSelector);
+    expect(splitBox.fg).not.toBeNull();
+    expect(splitBox.surface).not.toBeNull();
+    expect(contrastRatio(splitBox.fg, splitBox.surface)).toBeGreaterThanOrEqual(4.5);
+
+    // On a phone the fixed mobile progress dock owns the bottom 120px of the
+    // viewport and the hero's own bottom padding is only 6rem, so the dock already
+    // covers the hero's CTA: there is no free band for the hint, and at
+    // bottom: 128px it landed on the "Explore the course" button. Below 64rem the
+    // decorative hint is therefore not rendered (the CTA and the dock's caption +
+    // chapter strip are the scroll cues there).
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(raceURL);
+    await expect(page.locator('.race-scroll-hint')).toBeHidden();
+    });
